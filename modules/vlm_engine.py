@@ -1,11 +1,11 @@
 """
-Fase 1.3 & 1.4 - VLM Inference Engine + Output Parser
-Tanggung jawab:
-  - Kirim gambar (base64) ke Ollama local API
-  - Inject system prompt Fase 2 secara konsisten
-  - Parse response JSON dari VLM secara ketat (regex fallback jika perlu)
+VLM Inference Engine + Output Parser
+Responsibilities:
+  - Send images (base64) to Ollama local API
+  - Inject system prompt consistently
+  - Strictly parse JSON response from VLM (regex fallback if needed)
   - Retry logic + timeout handling
-  - Logging latensi untuk P-95 monitor (Fase 4)
+  - Latency logging for P-95 monitor
 """
 
 import json
@@ -19,22 +19,22 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-# ── Konfigurasi ───────────────────────────────────────────────────────────────
+# Configuration
 OLLAMA_URL       = "http://localhost:11434/api/generate"
-DEFAULT_MODEL    = "llava"          # ganti ke "qwen-vl" jika tersedia
-REQUEST_TIMEOUT  = 300              # detik — dinaikkan dari 60s (GTX 1650 butuh ~2-3 menit CPU+GPU)
-MAX_RETRIES      = 2                # dikurangi dari 3 agar tidak menunggu terlalu lama
+DEFAULT_MODEL    = "llava"
+REQUEST_TIMEOUT  = 300              # seconds -- increased for GTX 1650 (~2-3 min CPU+GPU)
+MAX_RETRIES      = 2                # reduced from 3 to avoid long waits
 RETRY_DELAY_SEC  = 3.0
 
-# ── Konfigurasi gambar untuk VLM ─────────────────────────────────────────────
-# LLaVA/CLIP image encoder aslinya bekerja di 336×336.
-# Mengirim gambar 640px membuat CPU+GPU extra work tanpa tambah akurasi signifikan.
-VLM_IMAGE_SIZE   = 336             # resize gambar sebelum encode ke base64
-VLM_JPEG_QUALITY = 85              # kualitas JPEG untuk payload (lebih kecil = lebih cepat transfer)
+# VLM image configuration
+# LLaVA/CLIP image encoder natively works at 336x336.
+# Sending 640px images adds CPU+GPU work without significant accuracy gain.
+VLM_IMAGE_SIZE   = 336             # resize before encoding to base64
+VLM_JPEG_QUALITY = 85              # JPEG quality for payload (smaller = faster transfer)
 
-# ── System Prompt (Fase 2.2) ──────────────────────────────────────────────────
-# PENTING: jangan sebut jenis cacat spesifik di contoh (menyebabkan anchoring bias).
-# Gunakan placeholder dan beri daftar kemungkinan defect agar model memilih sendiri.
+# System Prompt
+# Note: do not mention specific defect types in examples (causes anchoring bias).
+# Use placeholders and provide a defect list for the model to choose from.
 SYSTEM_PROMPT = (
     "You are a manufacturing quality inspector. Examine the image carefully for ANY visual defects or anomalies.\n\n"
     "The image may show any of these component types:\n"
@@ -56,7 +56,7 @@ SYSTEM_PROMPT = (
     "Analyze the image and output JSON now:"
 )
 
-# ── Schema validasi output VLM ────────────────────────────────────────────────
+# Output schema
 REQUIRED_KEYS = {
     "status_cacat", "jenis_cacat", "probabilitas",
     "alasan_teknis", "dampak_kpi", "rekomendasi_tindakan",
@@ -65,17 +65,16 @@ REQUIRED_KEYS = {
 VALID_STATUS = {"PASS", "DEFECT"}
 
 
-# ── Data Structures ───────────────────────────────────────────────────────────
 @dataclass
 class VLMResult:
-    """Representasi hasil inferensi VLM yang sudah divalidasi."""
+    """Validated VLM inference result."""
     status_cacat: str           = "UNKNOWN"
     jenis_cacat: Optional[str]  = None
     probabilitas: float         = 0.0
     alasan_teknis: str          = ""
     dampak_kpi: str             = ""
     rekomendasi_tindakan: str   = ""
-    # Metadata inferensi
+    # Inference metadata
     model_used: str             = DEFAULT_MODEL
     latency_ms: float           = 0.0
     parse_success: bool         = True
@@ -102,24 +101,17 @@ class VLMResult:
         }
 
 
-# ── Output Parser ─────────────────────────────────────────────────────────────
-
 def _repair_truncated_json(text: str) -> Optional[dict]:
-    """
-    Coba perbaiki JSON yang terpotong di tengah karena num_predict habis.
-    Strategi:
-      1. Temukan pembuka '{'
-      2. Kumpulkan key:value yang sudah lengkap
-      3. Buang field terakhir yang terpotong
-      4. Tutup objek dan parse
-    """
+    """Try to repair JSON truncated mid-stream (num_predict exhausted).
+    Strategy: collect complete key:value pairs, drop the last truncated field,
+    close the object and parse."""
     start = text.find("{")
     if start == -1:
         return None
 
     fragment = text[start:]
 
-    # Coba tambah penutup yang hilang dan parse
+    # Try appending common closing suffixes and parse
     for suffix in ["}", '"}', '"}}', '"}}'[::-1]]:
         candidate = fragment.rstrip().rstrip(",") + suffix
         try:
@@ -127,14 +119,13 @@ def _repair_truncated_json(text: str) -> Optional[dict]:
         except json.JSONDecodeError:
             pass
 
-    # Pendekatan manual: ambil field lengkap satu per satu via regex
-    # Format: "key": "value" atau "key": number atau "key": null
+    # Manual approach: extract complete fields via regex
     pattern = re.compile(
         r'"([\w_]+)"\s*:\s*("(?:[^"\\]|\\.)*"|null|true|false|-?\d+(?:\.\d+)?)',
         re.DOTALL,
     )
     found = pattern.findall(fragment)
-    if len(found) >= 3:   # minimal punya 3 field agar berguna
+    if len(found) >= 3:   # need at least 3 fields to be useful
         rebuilt = "{" + ", ".join(f'"{k}": {v}' for k, v in found) + "}"
         try:
             return json.loads(rebuilt)
@@ -145,20 +136,19 @@ def _repair_truncated_json(text: str) -> Optional[dict]:
 
 
 def _extract_json_from_text(text: str) -> Optional[dict]:
-    """
-    Strategi 4-lapis untuk mengekstrak JSON dari output VLM:
-      1. Direct json.loads  — ideal jika VLM patuh
-      2. Regex { ... }      — tangkap JSON di dalam teks bebas
+    """4-layer strategy to extract JSON from VLM output:
+      1. Direct json.loads -- ideal if VLM is compliant
+      2. Regex { ... } -- capture JSON inside free text
       3. Markdown code block
-      4. Repair truncated   — JSON terpotong karena num_predict habis
+      4. Repair truncated -- JSON cut off due to num_predict limit
     """
-    # Layer 1: Langsung
+    # Layer 1: Direct
     try:
         return json.loads(text.strip())
     except json.JSONDecodeError:
         pass
 
-    # Layer 2: Regex block JSON pertama yang ditemukan
+    # Layer 2: Regex, first JSON block found
     match = re.search(r"\{[\s\S]*?\}", text)
     if match:
         try:
@@ -166,7 +156,7 @@ def _extract_json_from_text(text: str) -> Optional[dict]:
         except json.JSONDecodeError:
             pass
 
-    # Layer 2b: JSON block yang lebih lebar (multi-line greedy)
+    # Layer 2b: Wider (multi-line greedy) JSON block
     match = re.search(r"\{[\s\S]+\}", text)
     if match:
         try:
@@ -182,22 +172,19 @@ def _extract_json_from_text(text: str) -> Optional[dict]:
         except json.JSONDecodeError:
             pass
 
-    # Layer 4: Repair JSON terpotong (num_predict habis di tengah)
+    # Layer 4: Repair truncated JSON
     repaired = _repair_truncated_json(text)
     if repaired:
-        logger.warning("JSON terpotong berhasil di-repair (partial recovery).")
+        logger.warning("Truncated JSON successfully repaired (partial recovery).")
         return repaired
 
     return None
 
 
 def _validate_and_normalise(data: dict) -> dict:
-    """
-    Validasi kunci wajib dan normalisasi tipe data.
-    Field yang hilang (misal karena JSON terpotong) diisi nilai default
-    daripada raise error — lebih toleran untuk partial recovery.
-    """
-    # Isi field yang hilang dengan default
+    """Validate required keys and normalize data types.
+    Missing fields (e.g. from truncated JSON) are filled with defaults
+    rather than raising errors, for tolerant partial recovery."""
     defaults = {
         "status_cacat":        "UNKNOWN",
         "jenis_cacat":         None,
@@ -208,23 +195,23 @@ def _validate_and_normalise(data: dict) -> dict:
     }
     for key, default_val in defaults.items():
         if key not in data:
-            logger.warning("Field '%s' tidak ada di output VLM, pakai default.", key)
+            logger.warning("Field '%s' missing from VLM output, using default.", key)
             data[key] = default_val
 
-    # Normalisasi status_cacat ke uppercase
+    # Normalize status_cacat to uppercase
     data["status_cacat"] = str(data.get("status_cacat", "UNKNOWN")).upper().strip()
     if data["status_cacat"] not in VALID_STATUS:
-        logger.warning("status_cacat tidak valid '%s', paksa ke UNKNOWN", data["status_cacat"])
+        logger.warning("Invalid status_cacat '%s', forcing to UNKNOWN", data["status_cacat"])
         data["status_cacat"] = "UNKNOWN"
 
-    # Normalisasi probabilitas ke float [0,1]
+    # Normalize probabilitas to float [0,1]
     try:
         prob = float(data["probabilitas"])
         data["probabilitas"] = max(0.0, min(1.0, prob))
     except (TypeError, ValueError):
         data["probabilitas"] = 0.0
 
-    # Pastikan string fields tidak None atau kosong
+    # Ensure string fields are not None or empty
     for key in ("alasan_teknis", "dampak_kpi", "rekomendasi_tindakan"):
         if not data.get(key):
             data[key] = "-"
@@ -233,52 +220,44 @@ def _validate_and_normalise(data: dict) -> dict:
 
 
 def parse_vlm_output(raw_text: str) -> tuple[Optional[dict], bool]:
-    """
-    Parse output mentah VLM.
-    Returns: (parsed_dict, parse_success)
-    """
+    """Parse raw VLM output. Returns (parsed_dict, parse_success)."""
     extracted = _extract_json_from_text(raw_text)
     if extracted is None:
-        logger.error("Gagal mengekstrak JSON dari output VLM:\n%s", raw_text[:500])
+        logger.error("Failed to extract JSON from VLM output:\n%s", raw_text[:500])
         return None, False
 
     try:
         validated = _validate_and_normalise(extracted)
         return validated, True
     except ValueError as exc:
-        logger.error("Validasi JSON gagal: %s", exc)
-        return extracted, False  # kembalikan data apa adanya, tandai gagal
+        logger.error("JSON validation failed: %s", exc)
+        return extracted, False  # return as-is, mark as failed
 
-
-# ── VLM Client ────────────────────────────────────────────────────────────────
 
 class OllamaClient:
-    """
-    Client HTTP ke Ollama local API.
-    Mendukung retry, timeout, dan latensi logging.
-    """
+    """HTTP client for Ollama local API. Supports retry, timeout, and latency logging."""
 
     def __init__(
         self,
         url: str = OLLAMA_URL,
         model: str = DEFAULT_MODEL,
-        timeout: int = None,          # None → ambil dari REQUEST_TIMEOUT saat infer dipanggil
+        timeout: int = None,          # None -> read from REQUEST_TIMEOUT at inference time
         max_retries: int = MAX_RETRIES,
     ):
         self.url = url
         self.model = model
-        self._timeout = timeout       # None berarti dynamic dari module variable
+        self._timeout = timeout
         self.max_retries = max_retries
 
     @property
     def timeout(self) -> int:
-        """Ambil timeout terkini dari module variable agar sidebar config berlaku."""
+        """Read current timeout from module variable so sidebar config applies."""
         return self._timeout if self._timeout is not None else REQUEST_TIMEOUT
 
     def _build_payload(self, b64_image: str, extra_prompt: str = "") -> dict:
         prompt = SYSTEM_PROMPT
         if extra_prompt:
-            prompt += f"\n\nKonteks tambahan: {extra_prompt}"
+            prompt += f"\n\nAdditional context: {extra_prompt}"
         return {
             "model":  self.model,
             "prompt": prompt,
@@ -286,18 +265,15 @@ class OllamaClient:
             "stream": False,
             "format": "json",
             "options": {
-                "temperature": 0.1,   # rendah agar deterministik
-                "num_predict": 1536,  # cukup untuk JSON lengkap + prompt lebih panjang
+                "temperature": 0.1,   # low for deterministic output
+                "num_predict": 1536,  # enough for complete JSON + longer prompt
                 "num_ctx":     2048,
                 "stop":        ["\n\n", "```"],
             },
         }
 
     def infer(self, b64_image: str, extra_prompt: str = "") -> VLMResult:
-        """
-        Kirim gambar ke Ollama dan kembalikan VLMResult.
-        Lakukan hingga max_retries kali jika terjadi error jaringan/timeout.
-        """
+        """Send image to Ollama and return VLMResult. Retries up to max_retries on error."""
         payload = self._build_payload(b64_image, extra_prompt)
         last_error: Optional[str] = None
         raw_response = ""
@@ -305,7 +281,7 @@ class OllamaClient:
         for attempt in range(1, self.max_retries + 1):
             t0 = time.perf_counter()
             try:
-                logger.info("Mengirim ke Ollama (attempt %d/%d) model=%s", attempt, self.max_retries, self.model)
+                logger.info("Sending to Ollama (attempt %d/%d) model=%s", attempt, self.max_retries, self.model)
                 resp = requests.post(self.url, json=payload, timeout=self.timeout)
                 resp.raise_for_status()
                 latency_ms = (time.perf_counter() - t0) * 1000
@@ -313,7 +289,7 @@ class OllamaClient:
                 resp_json = resp.json()
                 raw_response = resp_json.get("response", "")
 
-                logger.info("Ollama response diterima | %.0f ms | len=%d", latency_ms, len(raw_response))
+                logger.info("Ollama response received | %.0f ms | len=%d", latency_ms, len(raw_response))
 
                 parsed, ok = parse_vlm_output(raw_response)
 
@@ -333,15 +309,15 @@ class OllamaClient:
                     )
                 else:
                     last_error = "JSON extraction failed"
-                    logger.warning("Attempt %d: gagal parse JSON, retry...", attempt)
+                    logger.warning("Attempt %d: JSON parse failed, retrying...", attempt)
 
             except requests.exceptions.Timeout:
                 latency_ms = (time.perf_counter() - t0) * 1000
-                last_error = f"Timeout setelah {self.timeout}s"
+                last_error = f"Timeout after {self.timeout}s"
                 logger.warning("Attempt %d: %s (%.0f ms)", attempt, last_error, latency_ms)
 
             except requests.exceptions.ConnectionError:
-                last_error = f"Tidak dapat terhubung ke Ollama di {self.url}. Pastikan Ollama berjalan."
+                last_error = f"Cannot connect to Ollama at {self.url}. Make sure Ollama is running."
                 logger.error("Attempt %d: %s", attempt, last_error)
 
             except requests.exceptions.HTTPError as exc:
@@ -355,8 +331,8 @@ class OllamaClient:
             if attempt < self.max_retries:
                 time.sleep(RETRY_DELAY_SEC)
 
-        # Semua attempt gagal — kembalikan error result
-        logger.error("Semua %d attempt gagal. Error terakhir: %s", self.max_retries, last_error)
+        # All attempts failed
+        logger.error("All %d attempts failed. Last error: %s", self.max_retries, last_error)
         return VLMResult(
             status_cacat  = "UNKNOWN",
             model_used    = self.model,
@@ -366,13 +342,11 @@ class OllamaClient:
         )
 
 
-# ── Convenience Function ──────────────────────────────────────────────────────
-
 _default_client: Optional[OllamaClient] = None
 
 
 def get_default_client(model: str = DEFAULT_MODEL) -> OllamaClient:
-    """Singleton client agar koneksi tidak dibuat ulang tiap request."""
+    """Singleton client to avoid re-creating connections on each request."""
     global _default_client
     if _default_client is None or _default_client.model != model:
         _default_client = OllamaClient(model=model)
@@ -380,12 +354,9 @@ def get_default_client(model: str = DEFAULT_MODEL) -> OllamaClient:
 
 
 def _resize_b64_for_vlm(b64_image: str, target: int = VLM_IMAGE_SIZE, quality: int = VLM_JPEG_QUALITY) -> str:
-    """
-    Decode base64 → resize ke target px (letterbox) → encode ulang ke base64 JPEG.
-
-    Untuk gambar sumber besar (≥512px) seperti MVTec 1024px, pakai target lebih besar
-    (448px) agar detail cacat mikro tidak hilang saat down-sample ke 336px.
-    """
+    """Decode base64, resize to target px (letterbox), re-encode to base64 JPEG.
+    For large source images (>=512px) like MVTec 1024px, use a larger target (448px)
+    to avoid losing micro-defect detail when downsampling to 336px."""
     import base64
     import cv2
     import numpy as np
@@ -400,10 +371,10 @@ def _resize_b64_for_vlm(b64_image: str, target: int = VLM_IMAGE_SIZE, quality: i
 
         h, w = img.shape[:2]
 
-        # Adaptif: gambar besar pakai resolusi lebih tinggi ke VLM
+        # Adaptive: use higher resolution for large images
         effective_target = target
         if max(h, w) >= 512 and target < 448:
-            effective_target = 448   # lebih banyak detail untuk defect halus
+            effective_target = 448   # more detail for fine defects
 
         if max(h, w) <= effective_target:
             return b64_image
@@ -417,7 +388,7 @@ def _resize_b64_for_vlm(b64_image: str, target: int = VLM_IMAGE_SIZE, quality: i
         result = base64.b64encode(buf).decode("utf-8")
 
         logger.debug(
-            "VLM resize: %dx%d → %dx%d (%.1f KB → %.1f KB)",
+            "VLM resize: %dx%d -> %dx%d (%.1f KB -> %.1f KB)",
             w, h, new_w, new_h,
             len(raw) / 1024,
             len(buf) / 1024,
@@ -425,16 +396,14 @@ def _resize_b64_for_vlm(b64_image: str, target: int = VLM_IMAGE_SIZE, quality: i
         return result
 
     except Exception as exc:
-        logger.warning("_resize_b64_for_vlm gagal (%s), pakai gambar asli.", exc)
+        logger.warning("_resize_b64_for_vlm failed (%s), using original image.", exc)
         return b64_image
 
 
 def analyze_image(b64_image: str, model: str = DEFAULT_MODEL, extra_prompt: str = "") -> VLMResult:
-    """
-    Entry point utama: analisis satu gambar base64 dengan VLM.
-    Otomatis me-resize gambar ke VLM_IMAGE_SIZE (336px) sebelum dikirim
-    agar inference lebih cepat di hardware terbatas (GTX 1650 / CPU).
-    """
+    """Main entry point: analyze one base64 image with VLM.
+    Automatically resizes to VLM_IMAGE_SIZE (336px) before sending
+    for faster inference on limited hardware (GTX 1650 / CPU)."""
     b64_image = _resize_b64_for_vlm(b64_image)
     client = get_default_client(model)
     result = client.infer(b64_image, extra_prompt)
@@ -442,7 +411,7 @@ def analyze_image(b64_image: str, model: str = DEFAULT_MODEL, extra_prompt: str 
 
 
 def check_ollama_health(url: str = OLLAMA_URL) -> bool:
-    """Cek apakah Ollama service aktif dan dapat diakses."""
+    """Check whether the Ollama service is active and reachable."""
     try:
         r = requests.get(url.replace("/api/generate", "/api/tags"), timeout=5)
         return r.status_code == 200
@@ -450,36 +419,34 @@ def check_ollama_health(url: str = OLLAMA_URL) -> bool:
         return False
 
 
-# ── CLI Demo ──────────────────────────────────────────────────────────────────
+# CLI Demo
 if __name__ == "__main__":
     import sys
     from pathlib import Path
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    # Cek health Ollama
     if not check_ollama_health():
-        print("⚠  Ollama tidak aktif di http://localhost:11434")
-        print("   Jalankan: ollama serve  (dan pastikan model 'llava' sudah di-pull)")
+        print("Ollama is not running at http://localhost:11434")
+        print("Run: ollama serve  (and ensure the 'llava' model is pulled)")
         sys.exit(1)
 
     if len(sys.argv) < 2:
         print("Usage: python vlm_engine.py <path_to_image>")
         sys.exit(1)
 
-    # Import preprocessor untuk pipeline lengkap
     sys.path.insert(0, str(Path(__file__).parent))
     from preprocessor import run_pipeline, encode_to_base64
 
     img_path = sys.argv[1]
-    print(f"\nMemproses gambar: {img_path}")
+    print(f"\nProcessing image: {img_path}")
 
     prep = run_pipeline(img_path)
     b64  = encode_to_base64(prep["processed"])
 
-    print("Mengirim ke Ollama VLM...")
+    print("Sending to Ollama VLM...")
     result = analyze_image(b64)
 
-    print("\n── Hasil VLM Inference ──────────────────────────────")
+    print("\nVLM Inference Result")
     import pprint
     pprint.pprint(result.to_dict())

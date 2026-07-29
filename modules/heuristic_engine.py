@@ -1,10 +1,10 @@
 """
-Fase 1.4 - Heuristic Rules Engine & KPI Mapper
-Tanggung jawab:
-  - Terima output VLMResult dan petakan ke KPI operasional pabrik
-  - Rules-Based Engine: threshold probabilitas, kategori cacat, severity
-  - Keyword validation: pastikan rekomendasi mengandung istilah teknis manufacturing
-  - Generate tindakan operasional terstruktur (Action Plan)
+Heuristic Rules Engine and KPI Mapper
+Responsibilities:
+  - Accept VLMResult and map it to operational factory KPIs
+  - Rules-based engine: probability thresholds, defect categories, severity
+  - Keyword validation: ensure recommendations contain manufacturing technical terms
+  - Generate structured operational action plans
 """
 
 import logging
@@ -14,40 +14,40 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# ── Kamus Teknis Manufacturing (Fase 4.2) ────────────────────────────────────
+# Manufacturing technical keyword dictionary
 MANUFACTURING_KEYWORDS = {
-    # Proses soldering
+    # Soldering process
     "suhu", "temperature", "wave soldering", "reflow", "flux", "timah", "solder",
     "soldering", "peak temperature", "preheat", "spi", "paste",
-    # Mekanik / konveyor
+    # Mechanical / conveyor
     "conveyor", "kecepatan", "speed", "tekanan", "pressure", "tension",
     "vibration", "getaran", "alignment", "torque", "force",
-    # Elektronik & PCB
+    # Electronics and PCB
     "pcb", "smd", "ic", "resistor", "kapasitor", "transistor", "diode",
     "pad", "via", "trace", "pin", "lead", "nozzle", "pick-and-place",
-    # Cacat PCB
+    # PCB defects
     "solder bridge", "cold joint", "tombstoning", "void", "short circuit",
     "open circuit", "misalignment", "scratch", "crack", "contamination",
-    # Cacat Display / Glass
+    # Display / Glass defects
     "glass", "kaca", "panel", "display", "layar", "oca", "lamination",
     "laminasi", "bubble", "gelembung", "delamination", "coating", "edge",
     "autoclave", "bonding", "optical", "light leakage",
-    # Cacat Mekanikal
+    # Mechanical defects
     "screw", "baut", "housing", "casing", "bracket", "connector", "konektor",
     "ribbon", "fpc", "zif", "gap", "seam", "snap-fit", "clip", "mold",
     "misaligned", "fastener", "chassis",
-    # KPI pabrik
+    # Factory KPIs
     "fpy", "first pass yield", "rma", "dppm", "scrap", "rework",
     "cycle time", "throughput", "yield", "takt time", "reject",
-    # Tindakan
+    # Actions
     "kalibrasi", "calibrate", "inspection", "inspeksi", "pembersihan",
     "penggantian", "adjustment", "penyesuaian", "turunkan", "naikkan",
     "reduce", "increase", "verify", "periksa", "replace", "check",
 }
 
-# ── Kategori & Severity Cacat ─────────────────────────────────────────────────
+# Defect categories and severity
 DEFECT_SEVERITY_MAP = {
-    # ── CRITICAL: stop line immediately ───────────────────────────────────────
+    # CRITICAL: stop line immediately
     "solder bridge":          "CRITICAL",
     "solder short":           "CRITICAL",
     "short circuit":          "CRITICAL",
@@ -62,7 +62,7 @@ DEFECT_SEVERITY_MAP = {
     "missing fastener":       "CRITICAL",
     "bent pin":               "CRITICAL",
     "broken connector":       "CRITICAL",
-    # ── MAJOR: rework required ────────────────────────────────────────────────
+    # MAJOR: rework required
     "cold joint":             "MAJOR",
     "cold solder":            "MAJOR",
     "tombstoning":            "MAJOR",
@@ -80,7 +80,7 @@ DEFECT_SEVERITY_MAP = {
     "bubble":                 "MAJOR",
     "dust bubble":            "MAJOR",
     "inclusion":              "MAJOR",
-    # ── MINOR: monitor and log ────────────────────────────────────────────────
+    # MINOR: monitor and log
     "void":                   "MINOR",
     "scratch":                "MINOR",
     "surface scratch":        "MINOR",
@@ -95,14 +95,14 @@ DEFECT_SEVERITY_MAP = {
     "patches":                "MINOR",
 }
 
-# ── Threshold KPI ─────────────────────────────────────────────────────────────
+# KPI thresholds
 KPI_THRESHOLDS = {
-    # Threshold untuk memutuskan DEFECT vs UNCERTAIN vs PASS
-    "probability_defect_high":    0.70,  # prob >= ini → DEFECT konfiden tinggi
-    "probability_defect_low":     0.50,  # prob >= ini → DEFECT tapi perlu verifikasi
-    "probability_pass":           0.55,  # prob DEFECT < ini → override ke UNCERTAIN
-    "probability_pass_confident": 0.75,  # prob PASS >= ini → PASS konfiden tinggi
-    # Threshold severity dari probabilitas (jika jenis_cacat tidak dikenali)
+    # Thresholds for DEFECT vs UNCERTAIN vs PASS decisions
+    "probability_defect_high":    0.70,  # prob >= this -> DEFECT (high confidence)
+    "probability_defect_low":     0.50,  # prob >= this -> DEFECT but needs verification
+    "probability_pass":           0.55,  # prob DEFECT < this -> override to UNCERTAIN
+    "probability_pass_confident": 0.75,  # prob PASS >= this -> PASS (high confidence)
+    # Severity thresholds from probability (if defect type is unrecognized)
     "probability_defect_critical": 0.85,
     "probability_defect_major":    0.70,
     "probability_defect_minor":    0.50,
@@ -112,25 +112,25 @@ KPI_THRESHOLDS = {
     "fpy_impact_minor_pct":        0.2,
 }
 
-# ── Data Structures ───────────────────────────────────────────────────────────
+
 @dataclass
 class KPIReport:
-    """Output terstruktur dari Heuristic Engine."""
-    # Keputusan akhir
+    """Structured output from the Heuristic Engine."""
+    # Final decision
     final_verdict:        str   = "UNKNOWN"   # PASS / DEFECT / UNCERTAIN
     severity:             str   = "N/A"       # CRITICAL / MAJOR / MINOR / N/A
     confidence_level:     str   = "LOW"       # HIGH / MEDIUM / LOW
 
     # KPI impact
     fpy_impact_pct:       float = 0.0
-    kpi_flags:            list  = field(default_factory=list)  # list string flag
+    kpi_flags:            list  = field(default_factory=list)
 
-    # Tindakan
-    action_plan:          list  = field(default_factory=list)  # list string instruksi
+    # Actions
+    action_plan:          list  = field(default_factory=list)
     escalate_to_engineer: bool  = False
     stop_line_recommended: bool = False
 
-    # Validasi explainability
+    # Explainability validation
     keyword_hits:         list  = field(default_factory=list)
     keyword_compliance:   bool  = False
 
@@ -157,10 +157,8 @@ class KPIReport:
         }
 
 
-# ── Rules Engine ─────────────────────────────────────────────────────────────
-
 def _determine_severity(jenis_cacat: Optional[str]) -> str:
-    """Lookup severity dari kamus cacat (case-insensitive, partial match)."""
+    """Look up severity from the defect map (case-insensitive, partial match)."""
     if not jenis_cacat:
         return "UNKNOWN"
     jenis_lower = jenis_cacat.lower()
@@ -171,14 +169,14 @@ def _determine_severity(jenis_cacat: Optional[str]) -> str:
 
 
 def _determine_confidence(probability: float, status: str) -> str:
-    """Tetapkan confidence level berdasarkan probabilitas VLM."""
+    """Assign confidence level based on VLM probability."""
     if status == "PASS":
         if probability >= 0.85:
             return "HIGH"
         elif probability >= 0.70:
             return "MEDIUM"
         return "LOW"
-    else:  # DEFECT atau UNKNOWN
+    else:  # DEFECT or UNKNOWN
         if probability >= 0.80:
             return "HIGH"
         elif probability >= 0.60:
@@ -187,48 +185,46 @@ def _determine_confidence(probability: float, status: str) -> str:
 
 
 def _validate_keywords(text: str) -> tuple[list, bool]:
-    """
-    Fase 4.2: Periksa apakah teks rekomendasi mengandung kata kunci teknis pabrik.
-    Returns (keyword_hits, is_compliant)
-    """
+    """Check whether recommendation text contains manufacturing technical keywords.
+    Returns (keyword_hits, is_compliant)."""
     if not text:
         return [], False
     text_lower = text.lower()
     hits = [kw for kw in MANUFACTURING_KEYWORDS if kw in text_lower]
-    is_compliant = len(hits) >= 2  # minimal 2 kata kunci teknis
+    is_compliant = len(hits) >= 2  # require at least 2 technical keywords
     return hits, is_compliant
 
 
 def _build_action_plan(severity: str, jenis_cacat: Optional[str], rekomendasi: str) -> list:
-    """Susun daftar tindakan berurutan berdasarkan severity."""
+    """Build ordered action list based on severity."""
     actions = []
 
     if severity == "CRITICAL":
-        actions.append("🚨 STOP LINE SEGERA — eskalasi ke Line Supervisor")
-        actions.append("🔒 Karantina batch produksi saat ini untuk inspeksi penuh")
-        actions.append(f"🔧 Tindakan VLM: {rekomendasi}")
-        actions.append("📋 Isi Defect Report Form sebelum restart lini")
+        actions.append("STOP LINE IMMEDIATELY -- escalate to Line Supervisor")
+        actions.append("Quarantine current production batch for full inspection")
+        actions.append(f"VLM action: {rekomendasi}")
+        actions.append("Complete Defect Report Form before restarting the line")
 
     elif severity == "MAJOR":
-        actions.append("⚠️  Keluarkan unit dari lini untuk rework station")
-        actions.append(f"🔧 Tindakan VLM: {rekomendasi}")
-        actions.append("📊 Update counter defect di MES/ERP system")
-        actions.append("👁️  Tingkatkan sampling rate inspeksi ke 100% selama 30 menit")
+        actions.append("Remove unit from line and send to rework station")
+        actions.append(f"VLM action: {rekomendasi}")
+        actions.append("Update defect counter in MES/ERP system")
+        actions.append("Increase inspection sampling rate to 100% for 30 minutes")
 
     elif severity == "MINOR":
-        actions.append(f"📝 Catat defect minor: {jenis_cacat or 'tidak teridentifikasi'}")
-        actions.append(f"🔧 Tindakan VLM: {rekomendasi}")
-        actions.append("📈 Monitor trend — jika muncul >3x, eskalasi ke Major")
+        actions.append(f"Log minor defect: {jenis_cacat or 'unidentified'}")
+        actions.append(f"VLM action: {rekomendasi}")
+        actions.append("Monitor trend -- if it occurs more than 3 times, escalate to Major")
 
-    else:  # UNKNOWN severity tapi DEFECT
-        actions.append(f"🔧 Tindakan VLM: {rekomendasi}")
-        actions.append("👁️  Review manual oleh QC Inspector")
+    else:  # UNKNOWN severity but DEFECT
+        actions.append(f"VLM action: {rekomendasi}")
+        actions.append("Manual review by QC Inspector")
 
     return actions
 
 
 def _estimate_fpy_impact(severity: str, probability: float) -> float:
-    """Estimasi penurunan FPY (%) berdasarkan severity dan probabilitas."""
+    """Estimate FPY decrease (%) based on severity and probability."""
     base_map = {
         "CRITICAL": KPI_THRESHOLDS["fpy_impact_critical_pct"],
         "MAJOR":    KPI_THRESHOLDS["fpy_impact_major_pct"],
@@ -239,28 +235,24 @@ def _estimate_fpy_impact(severity: str, probability: float) -> float:
     return round(base * probability, 3)
 
 
-# ── Entry Point ───────────────────────────────────────────────────────────────
-
 def evaluate(vlm_result) -> KPIReport:
-    """
-    Terima VLMResult, jalankan rules engine, kembalikan KPIReport.
+    """Accept VLMResult, run rules engine, return KPIReport.
 
-    Logika keputusan yang diperbaiki:
-    ─────────────────────────────────────────────────────────────────────
-    VLM says DEFECT:
-      prob >= 0.70  → DEFECT (konfiden)
-      prob 0.50–0.69 → DEFECT (perlu verifikasi, severity max MAJOR)
-      prob < 0.50   → UNCERTAIN (jangan pass komponen yang meragukan)
+    Decision logic:
+        VLM says DEFECT:
+          prob >= 0.70  -> DEFECT (confident)
+          prob 0.50-0.69 -> DEFECT (needs verification, severity capped at MAJOR)
+          prob < 0.50   -> UNCERTAIN (insufficient evidence)
 
-    VLM says PASS:
-      prob >= 0.75  → PASS (konfiden)
-      prob < 0.75   → UNCERTAIN (VLM tidak yakin, jangan loloskan begitu saja)
+        VLM says PASS:
+          prob >= 0.75  -> PASS (confident)
+          prob < 0.75   -> UNCERTAIN (VLM not confident, do not release)
 
-    VLM says UNKNOWN / parse gagal:
-      → selalu UNCERTAIN (lebih aman daripada PASS)
-    ─────────────────────────────────────────────────────────────────────
-    Prinsip: lebih baik false positive (UNCERTAIN yg sebenarnya ok)
-             daripada false negative (PASS yg sebenarnya defect).
+        VLM says UNKNOWN / parse failed:
+          -> always UNCERTAIN (safer than PASS)
+
+    Principle: prefer false positives (UNCERTAIN that is actually OK)
+               over false negatives (PASS that is actually defective).
     """
     report = KPIReport(
         vlm_status      = vlm_result.status_cacat,
@@ -271,13 +263,13 @@ def evaluate(vlm_result) -> KPIReport:
     status = vlm_result.status_cacat
     prob   = vlm_result.probabilitas
 
-    # ── Rule 1: Keputusan berdasarkan status + probability ────────────────────
+    # Rule 1: Decision based on status + probability
     if status == "DEFECT":
         if prob >= KPI_THRESHOLDS["probability_defect_low"]:
             report.final_verdict = "DEFECT"
         else:
-            # Probabilitas terlalu rendah — tidak cukup bukti untuk DEFECT
-            # Jangan loloskan begitu saja: UNCERTAIN → manual review
+            # Probability too low -- insufficient evidence for DEFECT
+            # Do not pass automatically: UNCERTAIN -> manual review
             report.final_verdict = "UNCERTAIN"
             report.kpi_flags.append(f"LOW_DEFECT_CONFIDENCE_{prob:.0%}")
 
@@ -285,20 +277,20 @@ def evaluate(vlm_result) -> KPIReport:
         if prob >= KPI_THRESHOLDS["probability_pass_confident"]:
             report.final_verdict = "PASS"
         else:
-            # PASS dengan keyakinan rendah — wajib cek manual
+            # Low-confidence PASS -- manual check required
             report.final_verdict = "UNCERTAIN"
             report.kpi_flags.append(f"LOW_PASS_CONFIDENCE_{prob:.0%}")
 
     else:
-        # UNKNOWN / parse fail — jangan pernah jadi PASS otomatis
+        # UNKNOWN / parse failure -- never auto-PASS
         report.final_verdict = "UNCERTAIN"
         report.kpi_flags.append("UNKNOWN_VLM_STATUS")
 
-    # ── Rule 2: Severity mapping (hanya untuk DEFECT) ─────────────────────────
+    # Rule 2: Severity mapping (DEFECT only)
     if report.final_verdict == "DEFECT":
         report.severity = _determine_severity(vlm_result.jenis_cacat)
         if report.severity == "UNKNOWN":
-            # Fallback dari probabilitas
+            # Fallback from probability
             if prob >= KPI_THRESHOLDS["probability_defect_critical"]:
                 report.severity = "CRITICAL"
             elif prob >= KPI_THRESHOLDS["probability_defect_major"]:
@@ -306,20 +298,20 @@ def evaluate(vlm_result) -> KPIReport:
             else:
                 report.severity = "MINOR"
             report.kpi_flags.append("SEVERITY_INFERRED_FROM_PROB")
-        # DEFECT dengan prob rendah (0.50–0.69): cap severity ke MAJOR maksimal
+        # Low-prob DEFECT (0.50-0.69): cap severity at MAJOR
         if prob < KPI_THRESHOLDS["probability_defect_high"] and report.severity == "CRITICAL":
             report.severity = "MAJOR"
             report.kpi_flags.append("SEVERITY_DOWNGRADED_LOW_PROB")
 
-    # ── Rule 3: Confidence level ──────────────────────────────────────────────
+    # Rule 3: Confidence level
     report.confidence_level = _determine_confidence(prob, status)
 
-    # ── Rule 4: FPY impact ────────────────────────────────────────────────────
+    # Rule 4: FPY impact
     if report.final_verdict == "DEFECT":
         report.fpy_impact_pct = _estimate_fpy_impact(report.severity, prob)
         report.kpi_flags.append(f"FPY_IMPACT_{report.fpy_impact_pct:.3f}%")
 
-    # ── Rule 5: Escalation flags ──────────────────────────────────────────────
+    # Rule 5: Escalation flags
     if report.severity == "CRITICAL":
         report.escalate_to_engineer  = True
         report.stop_line_recommended = True
@@ -328,18 +320,18 @@ def evaluate(vlm_result) -> KPIReport:
         report.escalate_to_engineer = True
         report.kpi_flags.append("ESCALATE_TO_ENGINEER")
     elif report.final_verdict == "UNCERTAIN":
-        # UNCERTAIN selalu eskalasi ke inspektor manual
+        # UNCERTAIN always escalates to manual inspector
         report.escalate_to_engineer = True
         report.kpi_flags.append("MANUAL_INSPECTION_REQUIRED")
 
-    # ── Rule 6: Keyword compliance ────────────────────────────────────────────
+    # Rule 6: Keyword compliance
     combined_text = (vlm_result.rekomendasi_tindakan or "") + " " + (vlm_result.alasan_teknis or "")
     report.keyword_hits, report.keyword_compliance = _validate_keywords(combined_text)
     if not report.keyword_compliance:
         report.kpi_flags.append("KEYWORD_COMPLIANCE_FAIL")
-        logger.warning("Keyword compliance GAGAL — rekomendasi kurang istilah teknis pabrik.")
+        logger.warning("Keyword compliance failed -- recommendation lacks manufacturing technical terms.")
 
-    # ── Rule 7: Action plan ───────────────────────────────────────────────────
+    # Rule 7: Action plan
     if report.final_verdict == "DEFECT":
         report.action_plan = _build_action_plan(
             report.severity,
@@ -348,13 +340,12 @@ def evaluate(vlm_result) -> KPIReport:
         )
     elif report.final_verdict == "UNCERTAIN":
         report.action_plan = [
-            "❓ Status tidak pasti — JANGAN loloskan ke lini berikutnya",
-            "👁️  Kirim ke QC Inspector untuk inspeksi manual",
-            "📸  Ambil ulang gambar jika pencahayaan kurang",
-            f"   (VLM: {status} | prob: {prob:.0%})",
+            f"Status uncertain -- do not pass to next station (VLM: {status} | prob: {prob:.0%})",
+            "Send to QC Inspector for manual inspection",
+            "Re-capture image if lighting is insufficient",
         ]
-    else:  # PASS dengan konfiden tinggi
-        report.action_plan = ["✅ Unit LOLOS inspeksi — lanjutkan ke stasiun berikutnya"]
+    else:  # PASS with high confidence
+        report.action_plan = ["Unit passed inspection -- proceed to next station"]
 
     logger.info(
         "Heuristic engine: verdict=%s | severity=%s | confidence=%s | prob=%.0f%% | fpy_impact=%.3f%%",
@@ -368,21 +359,20 @@ def evaluate(vlm_result) -> KPIReport:
     return report
 
 
-# ── CLI Demo ──────────────────────────────────────────────────────────────────
+# CLI Demo
 if __name__ == "__main__":
     import pprint
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    # Simulasi VLMResult dummy
     class _MockVLMResult:
         status_cacat         = "DEFECT"
         jenis_cacat          = "Solder Bridge"
         probabilitas         = 0.92
-        alasan_teknis        = "Terdapat koneksi timah yang tidak diinginkan antara pin 4 dan 5 pada IC U12."
-        dampak_kpi           = "Penurunan First Pass Yield (FPY) dan peningkatan resiko RMA."
-        rekomendasi_tindakan = "Turunkan suhu wave soldering sebesar 5 derajat Celcius dan periksa kecepatan conveyor."
+        alasan_teknis        = "Unwanted solder connection between pins 4 and 5 on IC U12."
+        dampak_kpi           = "First Pass Yield (FPY) decrease and increased RMA risk."
+        rekomendasi_tindakan = "Reduce wave soldering temperature by 5 degrees Celsius and check conveyor speed."
 
     mock = _MockVLMResult()
     report = evaluate(mock)
-    print("\n── KPI Report ───────────────────────────────────────")
+    print("\nKPI Report")
     pprint.pprint(report.to_dict())

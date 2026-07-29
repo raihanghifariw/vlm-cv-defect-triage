@@ -1,16 +1,16 @@
 """
-Fase 3 - Streamlit Dashboard: Smart Manufacturing Explainable VLM
-Full-featured UI/Dashboard untuk VLM Defect Triage System.
+Streamlit Dashboard: Smart Manufacturing Explainable VLM
+Full-featured UI for VLM Defect Triage System.
 
-Fitur:
-  - Upload gambar / ambil dari watchdog_inbox
+Features:
+  - Image upload / pull from watchdog_inbox
   - Preview: Original | Processed | Edge Map
-  - Real-time VLM inference dengan progress indicator
+  - Real-time VLM inference with progress indicator
   - KPI Report card (verdict, severity, confidence, FPY impact)
-  - Action Plan terstruktur
-  - Session history log (tabel + export CSV)
-  - Sidebar: konfigurasi model & preprocessing
-  - Status koneksi Ollama (health check)
+  - Structured action plan
+  - Session history log (table + CSV export)
+  - Sidebar: model and preprocessing configuration
+  - Ollama connection status (health check)
 """
 
 import sys
@@ -26,7 +26,7 @@ import streamlit as st
 import cv2
 import numpy as np
 
-# ── Path Setup ────────────────────────────────────────────────────────────────
+# Path setup
 ROOT_DIR = Path(__file__).parent
 sys.path.insert(0, str(ROOT_DIR / "modules"))
 
@@ -34,11 +34,9 @@ from preprocessor import run_pipeline, encode_to_base64
 from vlm_engine import analyze_image, check_ollama_health, DEFAULT_MODEL
 from heuristic_engine import evaluate
 
-# ── Logger ────────────────────────────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# ── Page Config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="AI Defect Triage | Smart Manufacturing",
     page_icon="🏭",
@@ -46,7 +44,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
 .verdict-defect  { background:#ff4b4b22; border-left:4px solid #ff4b4b;
@@ -64,16 +61,15 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════════════════════════════
+
 # Session State Initialization
-# ══════════════════════════════════════════════════════════════════════════════
 
 def init_session_state():
     defaults = {
-        "history": [],          # list of result dicts
-        "last_result": None,    # last VLMResult
-        "last_kpi": None,       # last KPIReport
-        "last_prep": None,      # last preprocessor output dict
+        "history": [],
+        "last_result": None,
+        "last_kpi": None,
+        "last_prep": None,
         "analysis_count": 0,
         "defect_count": 0,
         "pass_count": 0,
@@ -86,43 +82,40 @@ def init_session_state():
 init_session_state()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # Sidebar
-# ══════════════════════════════════════════════════════════════════════════════
 
 def render_sidebar() -> dict:
-    """Render sidebar konfigurasi, kembalikan config dict."""
+    """Render configuration sidebar. Returns config dict."""
     with st.sidebar:
-        st.title("⚙️ Konfigurasi")
+        st.title("⚙️ Configuration")
         st.divider()
 
-        # Ollama health check
-        st.subheader("🔌 Koneksi Ollama")
-        if st.button("Cek Status", use_container_width=True):
-            with st.spinner("Mengecek..."):
+        st.subheader("🔌 Ollama Connection")
+        if st.button("Check Status", use_container_width=True):
+            with st.spinner("Checking..."):
                 ok = check_ollama_health()
             if ok:
-                st.success("✅ Ollama aktif")
+                st.success("✅ Ollama is running")
             else:
-                st.error("❌ Ollama tidak dapat diakses\n\n`ollama serve`")
-        
+                st.error("❌ Ollama is not reachable\n\n`ollama serve`")
+
         st.divider()
-        st.subheader("🤖 Model VLM")
+        st.subheader("🤖 VLM Model")
         model = st.selectbox(
-            "Pilih model",
+            "Select model",
             ["llava", "llava:13b", "llava:34b", "qwen-vl", "bakllava"],
             index=0,
-            help="Model harus sudah di-pull via: ollama pull <model>",
+            help="Model must already be pulled via: ollama pull <model>",
         )
         inference_timeout = st.slider(
-            "Timeout Inferensi (detik)", 60, 600, 300, 30,
-            help="GTX 1650 / CPU-only butuh ~2–4 menit. Naikkan jika masih timeout.",
+            "Inference Timeout (seconds)", 60, 600, 300, 30,
+            help="GTX 1650 / CPU-only needs ~2-4 minutes. Increase if still timing out.",
         )
         vlm_img_size = st.select_slider(
-            "Resolusi Gambar ke VLM",
+            "Image Resolution for VLM",
             options=[224, 336, 448, 640],
             value=336,
-            help="336px = resolusi native CLIP LLaVA (lebih cepat). 640px lebih detail tapi 3x lebih lambat.",
+            help="336px = native CLIP LLaVA resolution (faster). 640px is more detailed but ~3x slower.",
         )
 
         st.divider()
@@ -132,7 +125,7 @@ def render_sidebar() -> dict:
         blur_kernel   = st.select_slider("Blur Kernel", options=[3, 5, 7], value=3)
         clahe_clip    = st.slider("CLAHE Clip Limit", 1.0, 4.0, 2.0, 0.5)
         target_size   = st.selectbox("Resize Output", [320, 480, 640, 768], index=2)
-        show_edge_map = st.toggle("Tampilkan Edge Map", value=True)
+        show_edge_map = st.toggle("Show Edge Map", value=True)
 
         st.divider()
         st.subheader("📊 Session Stats")
@@ -166,27 +159,25 @@ def render_sidebar() -> dict:
     }
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # Helper Renderers
-# ══════════════════════════════════════════════════════════════════════════════
 
 def bgr_to_rgb(img: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
 
 def render_image_row(prep: dict, show_edge: bool):
-    """Tampilkan 3 kolom: Original | Processed | Edge Map."""
+    """Display 3 columns: Original | Processed | Edge Map."""
     cols = st.columns(3 if show_edge else 2)
     with cols[0]:
         st.caption("📷 Original")
         st.image(bgr_to_rgb(prep["original"]), width=None)
         h, w = prep["shape_in"]
-        st.caption(f"{w}×{h} px")
+        st.caption(f"{w}x{h} px")
     with cols[1]:
         st.caption("✨ Preprocessed (AOI + CLAHE + Blur)")
         st.image(bgr_to_rgb(prep["processed"]), width=None)
         h2, w2 = prep["shape_out"]
-        st.caption(f"{w2}×{h2} px | {prep['processing_ms']} ms")
+        st.caption(f"{w2}x{h2} px | {prep['processing_ms']} ms")
     if show_edge and len(cols) > 2:
         with cols[2]:
             st.caption("🔍 Edge Map (Canny)")
@@ -196,46 +187,45 @@ def render_image_row(prep: dict, show_edge: bool):
 
 
 def render_verdict_card(kpi):
-    """Render verdict banner dengan warna sesuai status."""
+    """Render verdict banner with color matching the status."""
     v = kpi.final_verdict
     if v == "DEFECT":
         emoji, css = "🚨", "verdict-defect"
-        label = f"DEFECT TERDETEKSI — {kpi.jenis_cacat or 'Jenis tidak dikenal'}"
+        label = f"DEFECT DETECTED -- {kpi.jenis_cacat or 'Unknown type'}"
     elif v == "PASS":
         emoji, css = "✅", "verdict-pass"
-        label = "KOMPONEN LOLOS INSPEKSI"
+        label = "COMPONENT PASSED INSPECTION"
     else:
         emoji, css = "⛔", "verdict-unknown"
-        label = f"PERLU INSPEKSI MANUAL — VLM tidak cukup yakin (prob: {kpi.vlm_probability:.0%})"
+        label = f"MANUAL INSPECTION REQUIRED -- VLM not confident (prob: {kpi.vlm_probability:.0%})"
 
     st.markdown(
         f'<div class="{css}"><h3>{emoji} {label}</h3></div>',
         unsafe_allow_html=True,
     )
-    # Peringatan keras untuk UNCERTAIN — jangan diteruskan ke lini berikutnya
     if v == "UNCERTAIN":
         st.warning(
-            "⛔ **Unit ini TIDAK BOLEH diteruskan** ke stasiun berikutnya "
-            "sebelum ada konfirmasi dari QC Inspector."
+            "⛔ **This unit must NOT proceed** to the next station "
+            "until confirmed by a QC Inspector."
         )
 
 
 def render_kpi_metrics(vlm_result, kpi):
-    """Tampilkan 4 metric card KPI."""
+    """Display 4 KPI metric cards."""
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("🎯 Probabilitas", f"{vlm_result.probabilitas:.0%}")
+    c1.metric("🎯 Probability", f"{vlm_result.probabilitas:.0%}")
     c2.metric("⚡ Severity", kpi.severity)
     c3.metric("🔵 Confidence", kpi.confidence_level)
     c4.metric("📉 FPY Impact", f"-{kpi.fpy_impact_pct:.2f}%")
 
     latency_color = "normal" if vlm_result.latency_ms < 3000 else "inverse"
     st.metric("⏱️ Inference Latency", f"{vlm_result.latency_ms:.0f} ms",
-              delta="< 3s target" if vlm_result.latency_ms < 3000 else "⚠️ > 3s target",
+              delta="< 3s target" if vlm_result.latency_ms < 3000 else "Warning: > 3s target",
               delta_color=latency_color)
 
 
 def render_action_plan(kpi):
-    """Render daftar action plan."""
+    """Render action plan list."""
     if kpi.action_plan:
         st.subheader("🗂️ Action Plan")
         for step in kpi.action_plan:
@@ -243,21 +233,21 @@ def render_action_plan(kpi):
 
 
 def render_explainability(vlm_result, kpi):
-    """Render tab detail teknis VLM."""
-    with st.expander("🔬 Detail Teknis & Explainability", expanded=False):
-        st.subheader("Analisis VLM")
-        st.markdown(f"**Alasan Teknis:** {vlm_result.alasan_teknis}")
-        st.markdown(f"**Dampak KPI:** {vlm_result.dampak_kpi}")
-        st.markdown(f"**Rekomendasi:** {vlm_result.rekomendasi_tindakan}")
+    """Render VLM technical details tab."""
+    with st.expander("🔬 Technical Details and Explainability", expanded=False):
+        st.subheader("VLM Analysis")
+        st.markdown(f"**Technical Reasoning:** {vlm_result.alasan_teknis}")
+        st.markdown(f"**KPI Impact:** {vlm_result.dampak_kpi}")
+        st.markdown(f"**Recommendation:** {vlm_result.rekomendasi_tindakan}")
 
         st.divider()
-        st.subheader("Keyword Compliance (Fase 4.2)")
+        st.subheader("Keyword Compliance")
         compliance_icon = "✅" if kpi.keyword_compliance else "⚠️"
-        st.markdown(f"{compliance_icon} **Status:** {'LULUS' if kpi.keyword_compliance else 'GAGAL'}")
+        st.markdown(f"{compliance_icon} **Status:** {'PASSED' if kpi.keyword_compliance else 'FAILED'}")
         if kpi.keyword_hits:
-            st.markdown(f"Kata kunci ditemukan: `{'`, `'.join(kpi.keyword_hits[:10])}`")
+            st.markdown(f"Keywords found: `{'`, `'.join(kpi.keyword_hits[:10])}`")
         else:
-            st.warning("Tidak ada kata kunci teknis manufacturing yang terdeteksi.")
+            st.warning("No manufacturing technical keywords detected.")
 
         st.divider()
         st.subheader("KPI Flags")
@@ -265,22 +255,18 @@ def render_explainability(vlm_result, kpi):
             for flag in kpi.kpi_flags:
                 st.code(flag)
         else:
-            st.caption("Tidak ada flag.")
+            st.caption("No flags.")
 
         st.divider()
         st.subheader("Raw VLM Response")
-        st.code(vlm_result.raw_response or "(kosong)", language="json")
+        st.code(vlm_result.raw_response or "(empty)", language="json")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # Core Analysis Pipeline
-# ══════════════════════════════════════════════════════════════════════════════
 
 def run_full_analysis(image_bytes: bytes, config: dict) -> tuple:
-    """
-    Jalankan pipeline lengkap: preprocess → VLM → heuristic.
-    Returns (prep_result, vlm_result, kpi_report)
-    """
+    """Run full pipeline: preprocess -> VLM -> heuristic.
+    Returns (prep_result, vlm_result, kpi_report)."""
     import vlm_engine as _vlm_mod
 
     prep_config = {
@@ -293,7 +279,7 @@ def run_full_analysis(image_bytes: bytes, config: dict) -> tuple:
     prep = run_pipeline(image_bytes, config=prep_config)
     b64  = encode_to_base64(prep["processed"])
 
-    # Override timeout & image size dari config sidebar
+    # Override timeout and image size from sidebar config
     original_timeout  = _vlm_mod.REQUEST_TIMEOUT
     original_img_size = _vlm_mod.VLM_IMAGE_SIZE
     _vlm_mod.REQUEST_TIMEOUT = config.get("inference_timeout", 300)
@@ -310,14 +296,14 @@ def run_full_analysis(image_bytes: bytes, config: dict) -> tuple:
 
 
 def record_to_history(filename: str, vlm_result, kpi_report, prep: dict):
-    """Tambah satu record ke session history."""
+    """Append one record to session history."""
     st.session_state.history.append({
         "timestamp":    datetime.now().strftime("%H:%M:%S"),
         "filename":     filename,
         "verdict":      kpi_report.final_verdict,
-        "jenis_cacat":  vlm_result.jenis_cacat or "-",
+        "defect_type":  vlm_result.jenis_cacat or "-",
         "severity":     kpi_report.severity,
-        "probabilitas": f"{vlm_result.probabilitas:.0%}",
+        "probability":  f"{vlm_result.probabilitas:.0%}",
         "confidence":   kpi_report.confidence_level,
         "fpy_impact":   f"{kpi_report.fpy_impact_pct:.3f}%",
         "latency_ms":   f"{vlm_result.latency_ms:.0f}",
@@ -333,22 +319,19 @@ def record_to_history(filename: str, vlm_result, kpi_report, prep: dict):
         st.session_state.pass_count += 1
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # History Tab
-# ══════════════════════════════════════════════════════════════════════════════
 
 def render_history_tab():
-    """Tampilkan tabel history dan tombol export CSV."""
-    st.subheader("📋 Riwayat Inspeksi Sesi Ini")
+    """Display session history table and CSV export button."""
+    st.subheader("📋 Inspection History (This Session)")
 
     if not st.session_state.history:
-        st.info("Belum ada hasil analisis. Upload gambar untuk memulai.")
+        st.info("No analysis results yet. Upload an image to start.")
         return
 
     import pandas as pd
     df = pd.DataFrame(st.session_state.history)
 
-    # Colour verdict column
     def highlight_verdict(val):
         colors = {"DEFECT": "background-color:#ff4b4b33",
                   "PASS":   "background-color:#21c35433",
@@ -371,21 +354,18 @@ def render_history_tab():
         use_container_width=True,
     )
 
-    # Mini chart
     if len(df) >= 2:
         st.divider()
-        st.subheader("📈 Tren Probabilitas")
-        chart_df = df[["timestamp", "probabilitas"]].copy()
-        chart_df["prob_float"] = chart_df["probabilitas"].str.replace("%", "").astype(float) / 100
+        st.subheader("📈 Probability Trend")
+        chart_df = df[["timestamp", "probability"]].copy()
+        chart_df["prob_float"] = chart_df["probability"].str.replace("%", "").astype(float) / 100
         st.line_chart(chart_df.set_index("timestamp")["prob_float"])
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # Watchdog Inbox Tab
-# ══════════════════════════════════════════════════════════════════════════════
 
 def render_watchdog_tab(config: dict):
-    """Tab untuk menganalisis gambar dari folder watchdog_inbox."""
+    """Tab for analyzing images from the watchdog_inbox folder."""
     st.subheader("📂 Watchdog Inbox")
     inbox = ROOT_DIR / "watchdog_inbox"
     inbox.mkdir(exist_ok=True)
@@ -394,13 +374,13 @@ def render_watchdog_tab(config: dict):
     files = [f for f in inbox.iterdir() if f.suffix.lower() in supported]
 
     if not files:
-        st.info(f"Folder kosong: `{inbox}`\n\nSalin gambar ke folder tersebut lalu refresh.")
+        st.info(f"Folder is empty: `{inbox}`\n\nCopy images to this folder then refresh.")
         if st.button("🔄 Refresh"):
             st.rerun()
         return
 
-    st.success(f"Ditemukan {len(files)} gambar.")
-    selected = st.selectbox("Pilih gambar untuk dianalisis:", [f.name for f in files])
+    st.success(f"Found {len(files)} images.")
+    selected = st.selectbox("Select image to analyze:", [f.name for f in files])
     sel_path = inbox / selected
 
     col_prev, col_btn = st.columns([3, 1])
@@ -412,37 +392,35 @@ def render_watchdog_tab(config: dict):
     with col_btn:
         st.write("")
         st.write("")
-        if st.button("🔬 Analisis Gambar Ini", use_container_width=True, type="primary"):
+        if st.button("🔬 Analyze This Image", use_container_width=True, type="primary"):
             with open(sel_path, "rb") as f:
                 image_bytes = f.read()
             _execute_and_render(image_bytes, selected, config)
 
-    if st.button("🗑️ Hapus Semua Gambar di Inbox", type="secondary"):
+    if st.button("🗑️ Clear All Inbox Images", type="secondary"):
         for f in files:
             f.unlink(missing_ok=True)
-        st.success("Inbox dikosongkan.")
+        st.success("Inbox cleared.")
         st.rerun()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Shared Analysis Execution & Result Rendering
-# ══════════════════════════════════════════════════════════════════════════════
+# Shared Analysis Execution and Result Rendering
 
 def _execute_and_render(image_bytes: bytes, filename: str, config: dict):
-    """Jalankan pipeline dan render hasil — dipakai oleh upload & watchdog tab."""
-    progress = st.progress(0, text="Memulai preprocessing…")
+    """Run pipeline and render results -- used by both upload and watchdog tabs."""
+    progress = st.progress(0, text="Starting preprocessing...")
 
     try:
-        progress.progress(20, text="⚙️ Preprocessing (OpenCV)…")
+        progress.progress(20, text="Preprocessing (OpenCV)...")
         t0 = time.perf_counter()
 
-        progress.progress(40, text=f"🤖 Mengirim ke VLM ({config.get('model','llava')}) — harap tunggu, bisa 1–3 menit…")
+        progress.progress(40, text=f"Sending to VLM ({config.get('model','llava')}) -- please wait, may take 1-3 minutes...")
         prep, vlm_result, kpi_report = run_full_analysis(image_bytes, config)
 
-        progress.progress(90, text="📊 Menyusun KPI Report…")
+        progress.progress(90, text="Building KPI Report...")
         total_ms = (time.perf_counter() - t0) * 1000
 
-        progress.progress(100, text="✅ Selesai!")
+        progress.progress(100, text="Done.")
         time.sleep(0.3)
         progress.empty()
 
@@ -452,13 +430,13 @@ def _execute_and_render(image_bytes: bytes, filename: str, config: dict):
         logger.exception("Pipeline error")
         return
 
-    # Simpan ke session state
+    # Save to session state
     st.session_state.last_result = vlm_result
     st.session_state.last_kpi    = kpi_report
     st.session_state.last_prep   = prep
     record_to_history(filename, vlm_result, kpi_report, prep)
 
-    # ── Render Hasil ──────────────────────────────────────────────────────────
+    # Render results
     st.divider()
     render_verdict_card(kpi_report)
     st.caption(f"Pipeline total: {total_ms:.0f} ms  |  Model: {vlm_result.model_used}")
@@ -475,7 +453,7 @@ def _execute_and_render(image_bytes: bytes, filename: str, config: dict):
     st.divider()
     col_json, col_plan = st.columns(2)
     with col_json:
-        st.subheader("📄 Output JSON (Standar Fase 1.2)")
+        st.subheader("📄 JSON Output")
         st.json(vlm_result.to_dict())
     with col_plan:
         st.subheader("🏭 KPI Report")
@@ -483,43 +461,37 @@ def _execute_and_render(image_bytes: bytes, filename: str, config: dict):
 
     render_explainability(vlm_result, kpi_report)
 
-    # Alert untuk CRITICAL
     if kpi_report.stop_line_recommended:
-        st.error("🛑 **STOP LINE DIREKOMENDASIKAN** — Hubungi Line Supervisor segera!")
+        st.error("🛑 **STOP LINE RECOMMENDED** -- Contact Line Supervisor immediately!")
     if kpi_report.escalate_to_engineer and not kpi_report.stop_line_recommended:
-        st.warning("⚠️ Eskalasi ke Process Engineer diperlukan.")
+        st.warning("⚠️ Escalation to Process Engineer required.")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 # Main App
-# ══════════════════════════════════════════════════════════════════════════════
 
 def main():
-    # Header
     st.title("🏭 Smart Manufacturing: Explainable VLM Defect Triage")
     st.caption(
-        "Multi-Modal Vision-LLM untuk inspeksi cacat komponen smartphone | "
-        "100% Lokal · Zero-Cost · Edge Deployment"
+        "Multi-Modal Vision-LLM for smartphone component defect inspection | "
+        "100% Local - Zero-Cost - Edge Deployment"
     )
 
-    # Sidebar config
     config = render_sidebar()
 
-    # Tab navigation
     tab_upload, tab_watchdog, tab_history, tab_augment = st.tabs([
-        "📤 Upload Gambar",
+        "📤 Upload Image",
         "📂 Watchdog Inbox",
         "📋 History",
         "🔧 Data Augmentation",
     ])
 
-    # ── Tab 1: Upload ─────────────────────────────────────────────────────────
+    # Tab 1: Upload
     with tab_upload:
-        st.subheader("Upload Gambar Komponen untuk Dianalisis")
+        st.subheader("Upload Component Image for Analysis")
         uploaded = st.file_uploader(
-            "Pilih gambar (JPG / PNG / BMP)",
+            "Select image (JPG / PNG / BMP)",
             type=["jpg", "jpeg", "png", "bmp"],
-            help="Gambar komponen PCB, solder, casing, atau layar smartphone.",
+            help="PCB, solder, casing, or smartphone screen component image.",
         )
 
         if uploaded:
@@ -527,23 +499,22 @@ def main():
             with col_a:
                 st.image(uploaded, caption=f"Preview: {uploaded.name}", width=None)
             with col_b:
-                st.metric("Ukuran File", f"{uploaded.size / 1024:.1f} KB")
-                st.metric("Tipe", uploaded.type)
+                st.metric("File Size", f"{uploaded.size / 1024:.1f} KB")
+                st.metric("Type", uploaded.type)
                 analyze_btn = st.button(
-                    "🔬 Jalankan Analisis VLM",
+                    "🔬 Run VLM Analysis",
                     use_container_width=True,
                     type="primary",
                 )
 
             if analyze_btn:
-                # Check Ollama
-                with st.spinner("Memeriksa koneksi Ollama…"):
+                with st.spinner("Checking Ollama connection..."):
                     ollama_ok = check_ollama_health()
                 if not ollama_ok:
                     st.error(
-                        "❌ Ollama tidak aktif. Jalankan perintah berikut di terminal:\n"
+                        "❌ Ollama is not running. Execute the following in a terminal:\n"
                         "```\nollama serve\n```\n"
-                        "Kemudian pastikan model sudah di-pull:\n"
+                        "Then ensure the model is pulled:\n"
                         f"```\nollama pull {config['model']}\n```"
                     )
                     st.stop()
@@ -551,20 +522,20 @@ def main():
                 image_bytes = uploaded.read()
                 _execute_and_render(image_bytes, uploaded.name, config)
 
-    # ── Tab 2: Watchdog ───────────────────────────────────────────────────────
+    # Tab 2: Watchdog
     with tab_watchdog:
         render_watchdog_tab(config)
 
-    # ── Tab 3: History ────────────────────────────────────────────────────────
+    # Tab 3: History
     with tab_history:
         render_history_tab()
 
-    # ── Tab 4: Augmentation ───────────────────────────────────────────────────
+    # Tab 4: Augmentation
     with tab_augment:
-        st.subheader("🔧 Data Augmentation (Fase 2.1)")
+        st.subheader("🔧 Data Augmentation")
         st.info(
-            "Buat dataset sintetis cacat produksi dari gambar komponen normal.\n\n"
-            "Letakkan gambar asli di folder `data/raw/` sebelum menjalankan augmentasi."
+            "Generate synthetic production defect dataset from normal component images.\n\n"
+            "Place original images in the `data/raw/` folder before running augmentation."
         )
 
         from modules.data_augmentation import (
@@ -575,33 +546,33 @@ def main():
         col1, col2 = st.columns(2)
         with col1:
             selected_techs = st.multiselect(
-                "Pilih teknik augmentasi",
+                "Select augmentation techniques",
                 options=list(AUGMENTATION_REGISTRY.keys()),
                 default=list(AUGMENTATION_REGISTRY.keys()),
             )
-            copies = st.slider("Kopian per gambar per teknik", 1, 5, 2)
+            copies = st.slider("Copies per image per technique", 1, 5, 2)
 
         with col2:
             st.markdown(f"**Source dir:** `{SAMPLE_DIR}`")
             st.markdown(f"**Output dir:** `{AUGMENTED_DIR}`")
             st.markdown(f"**GT dir:**     `{GT_DIR}`")
             src_count = len(list(SAMPLE_DIR.glob("*.jpg"))) + len(list(SAMPLE_DIR.glob("*.png")))
-            st.metric("Gambar sumber terdeteksi", src_count)
+            st.metric("Source images detected", src_count)
             est = max(src_count, 1) * len(selected_techs) * copies
-            st.metric("Estimasi output", f"{est} gambar")
+            st.metric("Estimated output", f"{est} images")
 
-        if st.button("🚀 Jalankan Augmentasi", type="primary", use_container_width=True):
-            with st.spinner("Membuat dataset augmentasi…"):
+        if st.button("🚀 Run Augmentation", type="primary", use_container_width=True):
+            with st.spinner("Generating augmented dataset..."):
                 try:
                     records = generate_dataset(
                         techniques=selected_techs or None,
                         copies_per_technique=copies,
                     )
-                    st.success(f"✅ {len(records)} gambar berhasil dibuat!")
+                    st.success(f"✅ {len(records)} images generated successfully!")
                     import pandas as pd
                     st.dataframe(pd.DataFrame(records), use_container_width=True, hide_index=True)
                 except Exception as exc:
-                    st.error(f"Augmentasi gagal: {exc}")
+                    st.error(f"Augmentation failed: {exc}")
 
 
 if __name__ == "__main__":

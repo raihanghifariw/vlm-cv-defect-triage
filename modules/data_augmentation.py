@@ -1,19 +1,19 @@
 """
-Fase 2.1 - Data Augmentation Script
-Membuat dataset sintetis cacat produksi dari gambar komponen normal.
+Data Augmentation Script
+Generates a synthetic production defect dataset from normal component images.
 
-Teknik augmentasi yang diimplementasikan:
-  1. scratch_overlay     — garis goresan acak (simulasi cacat mekanik)
-  2. solder_bridge       — blob putih di antara dua titik (simulasi kelebihan timah)
-  3. cold_joint          — spot gelap + tekstur kasar (simulasi sambungan dingin)
-  4. contamination_spot  — bercak warna acak (simulasi kontaminasi flux/debu)
-  5. component_shift     — geser + rotasi kecil komponen (simulasi misalignment)
-  6. brightness_noise    — variasi pencahayaan (simulasi kondisi kamera berbeda)
-  7. gaussian_noise      — noise sensor kamera industri
+Augmentation techniques implemented:
+  1. scratch_overlay     -- random linear scratches (simulates mechanical defect)
+  2. solder_bridge       -- white blob between two points (simulates excess solder)
+  3. cold_joint          -- dark spot + rough texture (simulates cold solder joint)
+  4. contamination_spot  -- random colored patch (simulates flux/dust contamination)
+  5. component_shift     -- small shift + rotation (simulates misalignment)
+  6. brightness_noise    -- lighting variation (simulates different camera conditions)
+  7. gaussian_noise      -- industrial camera sensor noise
 
-Semua augmentasi menghasilkan:
-  - Gambar hasil augmentasi (JPG)
-  - Label JSON ground truth (untuk evaluasi Fase 4)
+Each augmentation produces:
+  - Augmented image (JPG)
+  - Ground truth JSON label (for evaluation)
 """
 
 import json
@@ -28,27 +28,23 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# Paths
 ROOT_DIR       = Path(__file__).parent.parent
-SAMPLE_DIR     = ROOT_DIR / "data" / "raw"          # sebelumnya: sample_images/
+SAMPLE_DIR     = ROOT_DIR / "data" / "raw"
 AUGMENTED_DIR  = ROOT_DIR / "data" / "augmented"
 GT_DIR         = ROOT_DIR / "data" / "ground_truth"
 
 AUGMENTED_DIR.mkdir(parents=True, exist_ok=True)
 GT_DIR.mkdir(parents=True, exist_ok=True)
 
-# ── RNG seed untuk reproducibility ───────────────────────────────────────────
+# RNG seed for reproducibility
 RANDOM_SEED = 42
 rng = np.random.default_rng(RANDOM_SEED)
 random.seed(RANDOM_SEED)
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Teknik Augmentasi Individual
-# ══════════════════════════════════════════════════════════════════════════════
-
 def scratch_overlay(img: np.ndarray, n_scratches: int = 3) -> tuple:
-    """Tambahkan goresan linear acak. Simulasi cacat: scratch pada PCB/layar/casing."""
+    """Add random linear scratches. Simulates: scratch defect on PCB/screen/casing."""
     out = img.copy()
     h, w = out.shape[:2]
     scratches_info = []
@@ -75,7 +71,7 @@ def scratch_overlay(img: np.ndarray, n_scratches: int = 3) -> tuple:
 
 
 def solder_bridge(img: np.ndarray) -> tuple:
-    """Tambahkan blob timah silver. Simulasi: Solder Bridge (kelebihan timah)."""
+    """Add a silver solder blob. Simulates: Solder Bridge (excess solder)."""
     out = img.copy()
     h, w = out.shape[:2]
 
@@ -103,7 +99,7 @@ def solder_bridge(img: np.ndarray) -> tuple:
 
 
 def cold_joint(img: np.ndarray, n_spots: int = 2) -> tuple:
-    """Spot gelap + grain texture. Simulasi: Cold Solder Joint."""
+    """Dark spot + grain texture. Simulates: Cold Solder Joint."""
     out = img.copy()
     h, w = out.shape[:2]
     spots = []
@@ -134,7 +130,7 @@ def cold_joint(img: np.ndarray, n_spots: int = 2) -> tuple:
 
 
 def contamination_spot(img: np.ndarray, n_spots: int = 2) -> tuple:
-    """Bercak warna tidak wajar. Simulasi: kontaminasi flux/debu/sidik jari."""
+    """Abnormal colored patches. Simulates: flux/dust/fingerprint contamination."""
     out = img.copy()
     h, w = out.shape[:2]
     spots = []
@@ -166,7 +162,7 @@ def contamination_spot(img: np.ndarray, n_spots: int = 2) -> tuple:
 
 
 def component_shift(img: np.ndarray) -> tuple:
-    """Geser + rotasi kecil. Simulasi: misalignment kamera/komponen."""
+    """Small shift + rotation. Simulates: camera/component misalignment."""
     h, w = img.shape[:2]
     shift_x = int(rng.integers(-15, 15))
     shift_y = int(rng.integers(-15, 15))
@@ -188,7 +184,7 @@ def component_shift(img: np.ndarray) -> tuple:
 
 
 def brightness_noise(img: np.ndarray) -> tuple:
-    """Variasi brightness + contrast global. Simulasi variasi pencahayaan kamera."""
+    """Global brightness + contrast variation. Simulates camera lighting variation."""
     alpha = rng.uniform(0.7, 1.3)
     beta  = int(rng.integers(-40, 40))
     out   = cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
@@ -196,25 +192,25 @@ def brightness_noise(img: np.ndarray) -> tuple:
         "defect_type": "brightness_variation",
         "severity": "MINOR",
         "params": {"alpha": round(float(alpha), 3), "beta": beta},
-        "note": "Variasi kondisi kamera — bukan cacat produk",
+        "note": "Camera condition variation -- not a product defect",
     }
     return out, meta
 
 
 def gaussian_noise(img: np.ndarray, mean: float = 0, std: float = 15.0) -> tuple:
-    """Gaussian noise untuk simulasi sensor kamera industri."""
+    """Gaussian noise simulating industrial camera sensor noise."""
     noise = rng.normal(mean, std, img.shape).astype(np.float32)
     out   = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     meta  = {
         "defect_type": "sensor_noise",
         "severity": "MINOR",
         "params": {"mean": mean, "std": std},
-        "note": "Noise sensor — bukan cacat produk",
+        "note": "Sensor noise -- not a product defect",
     }
     return out, meta
 
 
-# ── Registry augmentasi ───────────────────────────────────────────────────────
+# Augmentation registry
 AUGMENTATION_REGISTRY = {
     "scratch":          scratch_overlay,
     "solder_bridge":    solder_bridge,
@@ -226,10 +222,6 @@ AUGMENTATION_REGISTRY = {
 }
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Batch Generator
-# ══════════════════════════════════════════════════════════════════════════════
-
 def augment_single(
     img: np.ndarray,
     technique: str,
@@ -237,10 +229,10 @@ def augment_single(
     source_name: str = "unknown",
     jpeg_quality: int = 92,
 ) -> dict:
-    """Jalankan satu teknik augmentasi, simpan gambar + kembalikan GT record."""
+    """Run one augmentation technique, save image, and return a GT record."""
     fn = AUGMENTATION_REGISTRY.get(technique)
     if fn is None:
-        raise ValueError(f"Teknik augmentasi tidak dikenal: {technique}")
+        raise ValueError(f"Unknown augmentation technique: {technique}")
 
     aug_img, meta = fn(img)
     cv2.imwrite(str(output_path), aug_img, [cv2.IMWRITE_JPEG_QUALITY, jpeg_quality])
@@ -258,10 +250,8 @@ def augment_single(
 
 
 def _create_synthetic_samples(output_dir: Path, n: int = 5) -> list:
-    """
-    Buat gambar PCB sintetis sederhana sebagai fallback bila sample_images kosong.
-    Grid pad solder di atas latar PCB hijau dengan trace tembaga.
-    """
+    """Create simple synthetic PCB images as a fallback when sample_images is empty.
+    Generates a grid of solder pads on a green PCB background with copper traces."""
     output_dir.mkdir(parents=True, exist_ok=True)
     files = []
 
@@ -286,22 +276,20 @@ def _create_synthetic_samples(output_dir: Path, n: int = 5) -> list:
         path = output_dir / f"synthetic_pcb_{i:03d}.jpg"
         cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_QUALITY, 95])
         files.append(path)
-        logger.info("Gambar sintetis dibuat: %s", path.name)
+        logger.info("Synthetic image created: %s", path.name)
 
     return files
 
 
 def _collect_source_images(source_dir: Path) -> list:
-    """
-    Kumpulkan gambar dari source_dir secara rekursif (termasuk subfolder dataset).
-    Kembalikan list Path gambar.
-    """
+    """Collect images from source_dir recursively (including subdirectories).
+    Returns a list of Path objects."""
     supported = {".jpg", ".jpeg", ".png", ".bmp", ".tiff"}
     files = []
     for ext in supported:
         files.extend(source_dir.rglob(f"*{ext}"))
         files.extend(source_dir.rglob(f"*{ext.upper()}"))
-    # Deduplikasi
+    # Deduplicate
     seen = set()
     unique = []
     for f in files:
@@ -320,17 +308,16 @@ def generate_dataset(
     jpeg_quality: int = 92,
     max_source_images: int = 200,
 ) -> list:
-    """
-    Buat dataset augmentasi dari semua gambar di source_dir.
+    """Generate augmented dataset from all images in source_dir.
 
     Args:
-        source_dir            : folder gambar asli (default: data/sample_images, rekursif)
-        output_dir            : folder output augmented
-        gt_dir                : folder ground truth JSON
-        techniques            : list nama teknik (default: semua)
-        copies_per_technique  : berapa kali setiap teknik diulang per gambar
-        jpeg_quality          : kualitas JPEG output
-        max_source_images     : batas maks gambar sumber yang diproses
+        source_dir           : folder of original images (default: data/raw, recursive)
+        output_dir           : augmented output folder
+        gt_dir               : ground truth JSON folder
+        techniques           : list of technique names (default: all)
+        copies_per_technique : repetitions of each technique per image
+        jpeg_quality         : output JPEG quality
+        max_source_images    : maximum number of source images to process
 
     Returns:
         list of ground truth records
@@ -343,20 +330,20 @@ def generate_dataset(
     output_dir.mkdir(parents=True, exist_ok=True)
     gt_dir.mkdir(parents=True, exist_ok=True)
 
-    # Kumpulkan gambar sumber (rekursif — termasuk subfolder deeppcb, nvidia_cosmos_pcb, dll.)
+    # Collect source images recursively
     source_files = _collect_source_images(source_dir)
 
     if not source_files:
         logger.warning(
-            "Tidak ada gambar di %s. Membuat gambar sintetis sebagai fallback...",
+            "No images found in %s. Generating synthetic images as fallback.",
             source_dir,
         )
         source_files = _create_synthetic_samples(source_dir)
 
-    # Batasi jumlah sumber
+    # Limit number of source images
     if len(source_files) > max_source_images:
         logger.info(
-            "Jumlah gambar sumber (%d) melebihi batas %d — mengambil sampel acak.",
+            "Source image count (%d) exceeds limit %d -- taking a random sample.",
             len(source_files), max_source_images,
         )
         import random as _rand
@@ -365,7 +352,7 @@ def generate_dataset(
 
     total = len(source_files) * len(techniques) * copies_per_technique
     logger.info(
-        "Memulai augmentasi: %d sumber × %d teknik × %d kopian = %d gambar estimasi",
+        "Starting augmentation: %d sources x %d techniques x %d copies = %d images estimated",
         len(source_files), len(techniques), copies_per_technique, total,
     )
 
@@ -377,10 +364,10 @@ def generate_dataset(
         try:
             img = cv2.imread(str(src_file))
             if img is None:
-                logger.warning("Gagal membaca: %s — dilewati.", src_file.name)
+                logger.warning("Failed to read: %s -- skipping.", src_file.name)
                 continue
         except Exception as exc:
-            logger.error("Error membaca %s: %s", src_file.name, exc)
+            logger.error("Error reading %s: %s", src_file.name, exc)
             continue
 
         for technique in techniques:
@@ -400,15 +387,15 @@ def generate_dataset(
                     all_gt_records.append(gt_record)
                     count += 1
                     if count % 50 == 0:
-                        logger.info("Progress: %d gambar diproses...", count)
+                        logger.info("Progress: %d images processed...", count)
                 except Exception as exc:
-                    logger.error("Augmentasi gagal [%s / %s]: %s", src_file.name, technique, exc)
+                    logger.error("Augmentation failed [%s / %s]: %s", src_file.name, technique, exc)
 
-    # Simpan ground truth gabungan
+    # Save combined ground truth
     gt_path = gt_dir / "augmented_ground_truth.json"
 
     def _json_default(obj):
-        """Konversi tipe numpy ke tipe Python native agar JSON-serializable."""
+        """Convert numpy types to native Python types for JSON serialization."""
         import numpy as np
         if isinstance(obj, (np.integer,)):
             return int(obj)
@@ -423,13 +410,13 @@ def generate_dataset(
 
     elapsed = time.perf_counter() - t0
     logger.info(
-        "Augmentasi selesai: %d gambar | GT: %s | %.1f detik",
+        "Augmentation complete: %d images | GT: %s | %.1f seconds",
         len(all_gt_records), gt_path, elapsed,
     )
     return all_gt_records
 
 
-# ── CLI Entry Point ───────────────────────────────────────────────────────────
+# CLI Entry Point
 if __name__ == "__main__":
     import sys
 
@@ -439,7 +426,7 @@ if __name__ == "__main__":
     )
 
     print("=" * 65)
-    print("  VLM Defect Triage — Data Augmentation (Fase 2.1)")
+    print("  VLM Defect Triage -- Data Augmentation")
     print("=" * 65)
 
     copies = 2
@@ -458,9 +445,9 @@ if __name__ == "__main__":
     source_files = _collect_source_images(SAMPLE_DIR)
     print(f"  Source dir  : {SAMPLE_DIR}")
     print(f"  Output dir  : {AUGMENTED_DIR}")
-    print(f"  Teknik      : {techs or 'semua (' + str(len(AUGMENTATION_REGISTRY)) + ' teknik)'}")
-    print(f"  Kopian      : {copies}x per gambar")
-    print(f"  Gambar src  : {len(source_files)} ditemukan (rekursif)\n")
+    print(f"  Techniques  : {techs or 'all (' + str(len(AUGMENTATION_REGISTRY)) + ' techniques)'}")
+    print(f"  Copies      : {copies}x per image")
+    print(f"  Source imgs : {len(source_files)} found (recursive)\n")
 
     records = generate_dataset(
         techniques=techs,
@@ -468,15 +455,15 @@ if __name__ == "__main__":
         max_source_images=max_src,
     )
 
-    print(f"\n  Total gambar dihasilkan : {len(records)}")
-    print(f"  GT disimpan             : {GT_DIR / 'augmented_ground_truth.json'}")
+    print(f"\n  Total images generated : {len(records)}")
+    print(f"  GT saved to            : {GT_DIR / 'augmented_ground_truth.json'}")
 
     from collections import Counter
     tech_counts = Counter(r["technique"] for r in records)
     sev_counts  = Counter(r["severity"]  for r in records)
-    print("\n  Distribusi per teknik:")
+    print("\n  Distribution by technique:")
     for tech, cnt in sorted(tech_counts.items()):
-        print(f"    {tech:<22} : {cnt} gambar")
-    print("\n  Distribusi severity:")
+        print(f"    {tech:<22} : {cnt} images")
+    print("\n  Distribution by severity:")
     for sev, cnt in sorted(sev_counts.items()):
-        print(f"    {sev:<10} : {cnt} gambar")
+        print(f"    {sev:<10} : {cnt} images")

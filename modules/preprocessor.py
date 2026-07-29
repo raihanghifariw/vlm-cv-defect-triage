@@ -1,12 +1,12 @@
 """
-Fase 1.2 - Pre-processing Layer (OpenCV)
-Tahapan:
+Pre-processing Layer (OpenCV)
+Steps:
   1. Auto-crop AOI (Area of Interest) via contour detection
-  2. Histogram Equalization (CLAHE) — standarisasi pencahayaan
-  3. Gaussian Blur — reduksi noise mesin
-  4. (Opsional) Canny Edge Map — bantu VLM fokus pada tepi komponen
+  2. Histogram Equalization (CLAHE) -- lighting normalization
+  3. Gaussian Blur -- machine noise reduction
+  4. (Optional) Canny Edge Map -- helps VLM focus on component edges
 
-Output: dict berisi gambar yang sudah diproses + metadata diagnostik
+Output: dict with processed images and diagnostic metadata
 """
 
 import logging
@@ -19,7 +19,7 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# ── Konfigurasi default preprocessing ────────────────────────────────────────
+# Default preprocessing configuration
 DEFAULT_CONFIG = {
     # Gaussian Blur
     "blur_kernel": (3, 3),
@@ -29,51 +29,42 @@ DEFAULT_CONFIG = {
     "clahe_tile_grid": (8, 8),
     # Auto-crop AOI
     "aoi_enabled": True,
-    "aoi_padding_px": 20,       # padding di sekitar bounding box
-    "aoi_min_area_ratio": 0.05, # minimal luas contour = 5% dari total frame
+    "aoi_padding_px": 20,       # padding around bounding box
+    "aoi_min_area_ratio": 0.05, # minimum contour area = 5% of total frame
     # Output
-    "target_size": (640, 640),  # resize sebelum dikirim ke VLM
+    "target_size": (640, 640),  # resize before sending to VLM
     "jpeg_quality": 90,
 }
 
 
-# ── Core Functions ────────────────────────────────────────────────────────────
-
 def load_image(source) -> np.ndarray:
-    """
-    Muat gambar dari path file (str/Path) atau bytes mentah.
-    Returns BGR ndarray.
-    """
+    """Load image from file path (str/Path) or raw bytes. Returns BGR ndarray."""
     if isinstance(source, (str, Path)):
         img = cv2.imread(str(source))
         if img is None:
-            raise ValueError(f"Gagal membaca gambar: {source}")
+            raise ValueError(f"Failed to read image: {source}")
         return img
     elif isinstance(source, (bytes, bytearray)):
         arr = np.frombuffer(source, dtype=np.uint8)
         img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
         if img is None:
-            raise ValueError("Gagal mendecode bytes gambar.")
+            raise ValueError("Failed to decode image bytes.")
         return img
     elif isinstance(source, np.ndarray):
         return source.copy()
     else:
-        raise TypeError(f"Tipe sumber tidak didukung: {type(source)}")
+        raise TypeError(f"Unsupported source type: {type(source)}")
 
 
 def reduce_noise(img: np.ndarray, kernel: tuple = (3, 3), sigma: int = 0) -> np.ndarray:
-    """
-    Gaussian Blur untuk meredam noise sensor kamera industri.
-    Kernel ganjil (3,3) cukup untuk noise ringan; naikkan ke (5,5) jika berat.
-    """
+    """Gaussian blur to suppress industrial camera sensor noise.
+    Kernel (3,3) is sufficient for light noise; increase to (5,5) for heavy noise."""
     return cv2.GaussianBlur(img, kernel, sigma)
 
 
 def equalize_lighting(img: np.ndarray, clip_limit: float = 2.0, tile_grid: tuple = (8, 8)) -> np.ndarray:
-    """
-    CLAHE pada channel L (LAB color space) — lebih baik dari histogram
-    equalization global karena mempertahankan detail lokal komponen.
-    """
+    """CLAHE on the L channel (LAB color space).
+    Better than global histogram equalization because it preserves local component detail."""
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
 
@@ -89,18 +80,16 @@ def auto_crop_aoi(
     padding: int = 20,
     min_area_ratio: float = 0.05,
 ) -> tuple[np.ndarray, Optional[tuple]]:
-    """
-    Deteksi AOI via contour terbesar pada grayscale + threshold.
-    Fallback: jika Otsu gagal (gambar tekstur homogen), gunakan
-    saliency-based crop dengan mencari area dengan variance tertinggi.
-    """
+    """Detect AOI via largest contour on grayscale + threshold.
+    Fallback: if Otsu fails (homogeneous texture), use variance-based crop
+    by finding the region with the highest variance."""
     h, w = img.shape[:2]
     total_area = h * w
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    # Otsu thresholding untuk segmentasi komponen dari background
+    # Otsu thresholding to segment component from background
     _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    # Morfologi: tutup lubang kecil
+    # Morphology: close small holes
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
     closed = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel, iterations=2)
 
@@ -123,10 +112,10 @@ def auto_crop_aoi(
         logger.debug("auto_crop_aoi: contour bbox=%s", bbox)
         return cropped, bbox
 
-    # ── Fallback: variance-based saliency crop ────────────────────────────────
-    # Gambar tekstur homogen (MVTec grid, fabric, dll) — cacat biasanya
-    # berupa anomali lokal. Cari patch 50% terkecil dengan variance tertinggi.
-    logger.debug("auto_crop_aoi: Otsu gagal, pakai variance-based crop")
+    # Fallback: variance-based saliency crop
+    # For homogeneous textures (MVTec grid, fabric, etc.) defects are local anomalies.
+    # Find the 50% smallest patch with the highest variance.
+    logger.debug("auto_crop_aoi: Otsu failed, using variance-based crop")
 
     tile_h, tile_w = h // 3, w // 3
     best_var, best_r, best_c = -1, 0, 0
@@ -137,7 +126,7 @@ def auto_crop_aoi(
             if var > best_var:
                 best_var, best_r, best_c = var, r, c
 
-    # Ambil area 2/3 frame berpusat pada tile dengan variance tertinggi
+    # Crop 2/3 of the frame centered on the highest-variance tile
     cy = best_r * tile_h + tile_h // 2
     cx = best_c * tile_w + tile_w // 2
     half_h, half_w = int(h * 0.4), int(w * 0.4)
@@ -154,7 +143,7 @@ def auto_crop_aoi(
 
 
 def resize_for_vlm(img: np.ndarray, target: tuple = (640, 640)) -> np.ndarray:
-    """Resize dengan letterbox agar aspek rasio terjaga."""
+    """Letterbox resize to preserve aspect ratio."""
     th, tw = target
     h, w = img.shape[:2]
     scale = min(tw / w, th / h)
@@ -170,36 +159,22 @@ def resize_for_vlm(img: np.ndarray, target: tuple = (640, 640)) -> np.ndarray:
 
 
 def generate_edge_map(img: np.ndarray) -> np.ndarray:
-    """
-    Canny edge map — representasi tambahan untuk membantu VLM mengenali
-    batas-batas fisik solder pad, via, dan komponen SMD.
-    """
+    """Canny edge map to help VLM identify physical boundaries of solder pads, vias, and SMD components."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
     edges = cv2.Canny(blurred, threshold1=50, threshold2=150)
-    return cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)  # kembalikan sebagai BGR 3-ch
+    return cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)  # return as 3-channel BGR
 
-
-# ── Pipeline Utama ────────────────────────────────────────────────────────────
 
 def run_pipeline(source, config: Optional[dict] = None) -> dict:
-    """
-    Jalankan seluruh tahap preprocessing secara berurutan.
+    """Run all preprocessing steps in sequence.
 
     Args:
-        source : path file, bytes, atau ndarray BGR
-        config : override DEFAULT_CONFIG (partial OK)
+        source: file path, bytes, or BGR ndarray
+        config: override DEFAULT_CONFIG (partial OK)
 
-    Returns dict:
-        {
-          "original"      : ndarray BGR original,
-          "processed"     : ndarray BGR siap VLM,
-          "edge_map"      : ndarray BGR edge map,
-          "bbox_aoi"      : tuple(x,y,w,h) atau None,
-          "shape_in"      : (H, W),
-          "shape_out"     : (H, W),
-          "processing_ms" : float,
-        }
+    Returns dict with keys:
+        original, processed, edge_map, bbox_aoi, shape_in, shape_out, processing_ms
     """
     cfg = {**DEFAULT_CONFIG, **(config or {})}
     t0 = time.perf_counter()
@@ -228,7 +203,7 @@ def run_pipeline(source, config: Optional[dict] = None) -> dict:
 
     elapsed_ms = (time.perf_counter() - t0) * 1000
     logger.info(
-        "Preprocessing selesai: %s → %s | bbox=%s | %.1f ms",
+        "Preprocessing done: %s -> %s | bbox=%s | %.1f ms",
         original.shape[:2],
         img.shape[:2],
         bbox,
@@ -247,13 +222,13 @@ def run_pipeline(source, config: Optional[dict] = None) -> dict:
 
 
 def encode_to_base64(img: np.ndarray, quality: int = 90) -> str:
-    """Encode ndarray BGR ke base64 JPEG string (siap untuk payload Ollama)."""
+    """Encode BGR ndarray to base64 JPEG string (ready for Ollama payload)."""
     import base64
     _, buffer = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
     return base64.b64encode(buffer).decode("utf-8")
 
 
-# ── CLI Demo ──────────────────────────────────────────────────────────────────
+# CLI Demo
 if __name__ == "__main__":
     import sys
 
@@ -266,14 +241,14 @@ if __name__ == "__main__":
     img_path = sys.argv[1]
     result = run_pipeline(img_path)
 
-    print("\n── Hasil Preprocessing ──────────────────────────")
+    print("\nPreprocessing Results")
     print(f"  Input shape  : {result['shape_in']}")
     print(f"  Output shape : {result['shape_out']}")
     print(f"  AOI bbox     : {result['bbox_aoi']}")
-    print(f"  Waktu proses : {result['processing_ms']} ms")
+    print(f"  Process time : {result['processing_ms']} ms")
 
-    # Simpan preview
+    # Save preview
     out_dir = Path(img_path).parent
     cv2.imwrite(str(out_dir / "preview_processed.jpg"), result["processed"])
     cv2.imwrite(str(out_dir / "preview_edges.jpg"), result["edge_map"])
-    print(f"\n  Preview disimpan di: {out_dir}")
+    print(f"\n  Previews saved to: {out_dir}")
