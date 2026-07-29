@@ -1,4 +1,4 @@
-"""
+﻿"""
 Heuristic Rules Engine and KPI Mapper
 Responsibilities:
   - Accept VLMResult and map it to operational factory KPIs
@@ -235,7 +235,7 @@ def _estimate_fpy_impact(severity: str, probability: float) -> float:
     return round(base * probability, 3)
 
 
-def evaluate(vlm_result) -> KPIReport:
+def evaluate(vlm_result, cv_score: float = 0.0) -> KPIReport:
     """Accept VLMResult, run rules engine, return KPIReport.
 
     Decision logic:
@@ -262,6 +262,35 @@ def evaluate(vlm_result) -> KPIReport:
 
     status = vlm_result.status_cacat
     prob   = vlm_result.probabilitas
+
+    # Rule 0: CV anomaly override
+    # When classical CV flags an anomaly but LLaVA returned PASS,
+    # override to UNCERTAIN. LLaVA-7B is unreliable on texture defects.
+    CV_THRESHOLD = 0.04
+    if status == "PASS" and cv_score >= CV_THRESHOLD:
+        logger.info(
+            "Rule 0: CV override PASS -> UNCERTAIN (cv_score=%.4f, vlm_prob=%.0f%%)",
+            cv_score, prob * 100,
+        )
+        report.final_verdict = "UNCERTAIN"
+        report.kpi_flags.append(f"CV_ANOMALY_OVERRIDE_{cv_score:.4f}")
+        report.confidence_level = _determine_confidence(prob, status)
+        combined_text = (vlm_result.rekomendasi_tindakan or "") + " " + (vlm_result.alasan_teknis or "")
+        report.keyword_hits, report.keyword_compliance = _validate_keywords(combined_text)
+        if not report.keyword_compliance:
+            report.kpi_flags.append("KEYWORD_COMPLIANCE_FAIL")
+        report.escalate_to_engineer = True
+        report.kpi_flags.append("MANUAL_INSPECTION_REQUIRED")
+        report.action_plan = [
+            f"CV detector flagged anomaly (score={cv_score:.4f}) but VLM returned PASS.",
+            "Do not release unit -- send to QC Inspector for manual inspection.",
+            "Re-run with higher VLM resolution (448px) or better lighting if needed.",
+        ]
+        logger.info(
+            "Heuristic engine: verdict=UNCERTAIN | cv_override | prob=%.0f%% | fpy_impact=0.000%%",
+            prob * 100,
+        )
+        return report
 
     # Rule 1: Decision based on status + probability
     if status == "DEFECT":

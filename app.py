@@ -1,4 +1,4 @@
-"""
+﻿"""
 Streamlit Dashboard: Smart Manufacturing Explainable VLM
 Full-featured UI for VLM Defect Triage System.
 
@@ -87,7 +87,7 @@ init_session_state()
 def render_sidebar() -> dict:
     """Render configuration sidebar. Returns config dict."""
     with st.sidebar:
-        st.title("⚙️ Configuration")
+        st.title("Configuration")
         st.divider()
 
         st.subheader("🔌 Ollama Connection")
@@ -95,12 +95,12 @@ def render_sidebar() -> dict:
             with st.spinner("Checking..."):
                 ok = check_ollama_health()
             if ok:
-                st.success("✅ Ollama is running")
+                st.success("Ollama is running")
             else:
-                st.error("❌ Ollama is not reachable\n\n`ollama serve`")
+                st.error("Ollama is not reachable\n\n`ollama serve`")
 
         st.divider()
-        st.subheader("🤖 VLM Model")
+        st.subheader("VLM Model")
         model = st.selectbox(
             "Select model",
             ["llava", "llava:13b", "llava:34b", "qwen-vl", "bakllava"],
@@ -119,7 +119,7 @@ def render_sidebar() -> dict:
         )
 
         st.divider()
-        st.subheader("🖼️ Preprocessing")
+        st.subheader("Preprocessing")
         aoi_enabled   = st.toggle("Auto-Crop AOI", value=True)
         aoi_padding   = st.slider("AOI Padding (px)", 5, 50, 20)
         blur_kernel   = st.select_slider("Blur Kernel", options=[3, 5, 7], value=3)
@@ -128,7 +128,7 @@ def render_sidebar() -> dict:
         show_edge_map = st.toggle("Show Edge Map", value=True)
 
         st.divider()
-        st.subheader("📊 Session Stats")
+        st.subheader("Session Stats")
         c1, c2 = st.columns(2)
         c1.metric("Total", st.session_state.analysis_count)
         c2.metric("DEFECT", st.session_state.defect_count)
@@ -139,7 +139,7 @@ def render_sidebar() -> dict:
         )
         c2.metric("Avg Latency", f"{avg_lat:.0f} ms")
 
-        if st.button("🗑️ Reset History", use_container_width=True):
+        if st.button("Reset History", use_container_width=True):
             for k in ["history", "last_result", "last_kpi", "last_prep",
                       "analysis_count", "defect_count", "pass_count", "total_latency_ms"]:
                 st.session_state[k] = [] if k == "history" else (0.0 if k == "total_latency_ms" else
@@ -180,32 +180,38 @@ def render_image_row(prep: dict, show_edge: bool):
         st.caption(f"{w2}x{h2} px | {prep['processing_ms']} ms")
     if show_edge and len(cols) > 2:
         with cols[2]:
-            st.caption("🔍 Edge Map (Canny)")
+            st.caption("Edge Map (Canny)")
             st.image(bgr_to_rgb(prep["edge_map"]), width=None)
             bbox = prep.get("bbox_aoi")
             st.caption(f"AOI bbox: {bbox}" if bbox else "AOI: fallback (full frame)")
+            cv_ann = prep.get("cv_anomaly")
+            if cv_ann and cv_ann["is_anomalous"]:
+                from cv_anomaly import overlay_anomaly_mask
+                overlay = overlay_anomaly_mask(prep["processed"], cv_ann["anomaly_mask"])
+                st.caption(f"CV Anomaly: {cv_ann['anomaly_score']:.1%} anomalous pixels")
+                st.image(bgr_to_rgb(overlay), width=None)
 
 
 def render_verdict_card(kpi):
     """Render verdict banner with color matching the status."""
     v = kpi.final_verdict
     if v == "DEFECT":
-        emoji, css = "🚨", "verdict-defect"
+        css = "verdict-defect"
         label = f"DEFECT DETECTED -- {kpi.jenis_cacat or 'Unknown type'}"
     elif v == "PASS":
-        emoji, css = "✅", "verdict-pass"
+        css = "verdict-pass"
         label = "COMPONENT PASSED INSPECTION"
     else:
-        emoji, css = "⛔", "verdict-unknown"
+        css = "verdict-unknown"
         label = f"MANUAL INSPECTION REQUIRED -- VLM not confident (prob: {kpi.vlm_probability:.0%})"
 
     st.markdown(
-        f'<div class="{css}"><h3>{emoji} {label}</h3></div>',
+        f'<div class="{css}"><h3>{label}</h3></div>',
         unsafe_allow_html=True,
     )
     if v == "UNCERTAIN":
         st.warning(
-            "⛔ **This unit must NOT proceed** to the next station "
+            "**This unit must NOT proceed** to the next station "
             "until confirmed by a QC Inspector."
         )
 
@@ -213,13 +219,13 @@ def render_verdict_card(kpi):
 def render_kpi_metrics(vlm_result, kpi):
     """Display 4 KPI metric cards."""
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("🎯 Probability", f"{vlm_result.probabilitas:.0%}")
-    c2.metric("⚡ Severity", kpi.severity)
-    c3.metric("🔵 Confidence", kpi.confidence_level)
-    c4.metric("📉 FPY Impact", f"-{kpi.fpy_impact_pct:.2f}%")
+    c1.metric("Probability", f"{vlm_result.probabilitas:.0%}")
+    c2.metric("Severity", kpi.severity)
+    c3.metric("Confidence", kpi.confidence_level)
+    c4.metric("FPY Impact", f"-{kpi.fpy_impact_pct:.2f}%")
 
     latency_color = "normal" if vlm_result.latency_ms < 3000 else "inverse"
-    st.metric("⏱️ Inference Latency", f"{vlm_result.latency_ms:.0f} ms",
+    st.metric("Inference Latency", f"{vlm_result.latency_ms:.0f} ms",
               delta="< 3s target" if vlm_result.latency_ms < 3000 else "Warning: > 3s target",
               delta_color=latency_color)
 
@@ -227,14 +233,14 @@ def render_kpi_metrics(vlm_result, kpi):
 def render_action_plan(kpi):
     """Render action plan list."""
     if kpi.action_plan:
-        st.subheader("🗂️ Action Plan")
+        st.subheader("Action Plan")
         for step in kpi.action_plan:
             st.markdown(f"- {step}")
 
 
 def render_explainability(vlm_result, kpi):
     """Render VLM technical details tab."""
-    with st.expander("🔬 Technical Details and Explainability", expanded=False):
+    with st.expander("Technical Details and Explainability", expanded=False):
         st.subheader("VLM Analysis")
         st.markdown(f"**Technical Reasoning:** {vlm_result.alasan_teknis}")
         st.markdown(f"**KPI Impact:** {vlm_result.dampak_kpi}")
@@ -242,8 +248,7 @@ def render_explainability(vlm_result, kpi):
 
         st.divider()
         st.subheader("Keyword Compliance")
-        compliance_icon = "✅" if kpi.keyword_compliance else "⚠️"
-        st.markdown(f"{compliance_icon} **Status:** {'PASSED' if kpi.keyword_compliance else 'FAILED'}")
+        st.markdown(f"**Status:** {'PASSED' if kpi.keyword_compliance else 'FAILED'}")
         if kpi.keyword_hits:
             st.markdown(f"Keywords found: `{'`, `'.join(kpi.keyword_hits[:10])}`")
         else:
@@ -291,7 +296,11 @@ def run_full_analysis(image_bytes: bytes, config: dict) -> tuple:
         _vlm_mod.REQUEST_TIMEOUT = original_timeout
         _vlm_mod.VLM_IMAGE_SIZE  = original_img_size
 
-    kpi_report = evaluate(vlm_result)
+    from cv_anomaly import score_image as _cv_score
+    cv_result = _cv_score(prep["processed"])
+    prep["cv_anomaly"] = cv_result
+
+    kpi_report = evaluate(vlm_result, cv_score=cv_result["anomaly_score"])
     return prep, vlm_result, kpi_report
 
 
@@ -323,7 +332,7 @@ def record_to_history(filename: str, vlm_result, kpi_report, prep: dict):
 
 def render_history_tab():
     """Display session history table and CSV export button."""
-    st.subheader("📋 Inspection History (This Session)")
+    st.subheader("Inspection History (This Session)")
 
     if not st.session_state.history:
         st.info("No analysis results yet. Upload an image to start.")
@@ -347,7 +356,7 @@ def render_history_tab():
     writer.writeheader()
     writer.writerows(st.session_state.history)
     st.download_button(
-        "⬇️ Export CSV",
+        "⬇Export CSV",
         data=buf.getvalue().encode("utf-8"),
         file_name=f"defect_triage_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
         mime="text/csv",
@@ -356,7 +365,7 @@ def render_history_tab():
 
     if len(df) >= 2:
         st.divider()
-        st.subheader("📈 Probability Trend")
+        st.subheader("Probability Trend")
         chart_df = df[["timestamp", "probability"]].copy()
         chart_df["prob_float"] = chart_df["probability"].str.replace("%", "").astype(float) / 100
         st.line_chart(chart_df.set_index("timestamp")["prob_float"])
@@ -366,7 +375,7 @@ def render_history_tab():
 
 def render_watchdog_tab(config: dict):
     """Tab for analyzing images from the watchdog_inbox folder."""
-    st.subheader("📂 Watchdog Inbox")
+    st.subheader("Watchdog Inbox")
     inbox = ROOT_DIR / "watchdog_inbox"
     inbox.mkdir(exist_ok=True)
 
@@ -375,7 +384,7 @@ def render_watchdog_tab(config: dict):
 
     if not files:
         st.info(f"Folder is empty: `{inbox}`\n\nCopy images to this folder then refresh.")
-        if st.button("🔄 Refresh"):
+        if st.button("Refresh"):
             st.rerun()
         return
 
@@ -392,12 +401,12 @@ def render_watchdog_tab(config: dict):
     with col_btn:
         st.write("")
         st.write("")
-        if st.button("🔬 Analyze This Image", use_container_width=True, type="primary"):
+        if st.button("Analyze This Image", use_container_width=True, type="primary"):
             with open(sel_path, "rb") as f:
                 image_bytes = f.read()
             _execute_and_render(image_bytes, selected, config)
 
-    if st.button("🗑️ Clear All Inbox Images", type="secondary"):
+    if st.button("Clear All Inbox Images", type="secondary"):
         for f in files:
             f.unlink(missing_ok=True)
         st.success("Inbox cleared.")
@@ -453,24 +462,24 @@ def _execute_and_render(image_bytes: bytes, filename: str, config: dict):
     st.divider()
     col_json, col_plan = st.columns(2)
     with col_json:
-        st.subheader("📄 JSON Output")
+        st.subheader("JSON Output")
         st.json(vlm_result.to_dict())
     with col_plan:
-        st.subheader("🏭 KPI Report")
+        st.subheader("KPI Report")
         st.json(kpi_report.to_dict())
 
     render_explainability(vlm_result, kpi_report)
 
     if kpi_report.stop_line_recommended:
-        st.error("🛑 **STOP LINE RECOMMENDED** -- Contact Line Supervisor immediately!")
+        st.error("**STOP LINE RECOMMENDED** -- Contact Line Supervisor immediately!")
     if kpi_report.escalate_to_engineer and not kpi_report.stop_line_recommended:
-        st.warning("⚠️ Escalation to Process Engineer required.")
+        st.warning("Escalation to Process Engineer required.")
 
 
 # Main App
 
 def main():
-    st.title("🏭 Smart Manufacturing: Explainable VLM Defect Triage")
+    st.title("Smart Manufacturing: Explainable VLM Defect Triage")
     st.caption(
         "Multi-Modal Vision-LLM for smartphone component defect inspection | "
         "100% Local - Zero-Cost - Edge Deployment"
@@ -479,10 +488,10 @@ def main():
     config = render_sidebar()
 
     tab_upload, tab_watchdog, tab_history, tab_augment = st.tabs([
-        "📤 Upload Image",
-        "📂 Watchdog Inbox",
-        "📋 History",
-        "🔧 Data Augmentation",
+        "Upload Image",
+        "Watchdog Inbox",
+        "History",
+        "Data Augmentation",
     ])
 
     # Tab 1: Upload
@@ -512,7 +521,7 @@ def main():
                     ollama_ok = check_ollama_health()
                 if not ollama_ok:
                     st.error(
-                        "❌ Ollama is not running. Execute the following in a terminal:\n"
+                        "Ollama is not running. Execute the following in a terminal:\n"
                         "```\nollama serve\n```\n"
                         "Then ensure the model is pulled:\n"
                         f"```\nollama pull {config['model']}\n```"
@@ -532,7 +541,7 @@ def main():
 
     # Tab 4: Augmentation
     with tab_augment:
-        st.subheader("🔧 Data Augmentation")
+        st.subheader("Data Augmentation")
         st.info(
             "Generate synthetic production defect dataset from normal component images.\n\n"
             "Place original images in the `data/raw/` folder before running augmentation."
@@ -561,14 +570,14 @@ def main():
             est = max(src_count, 1) * len(selected_techs) * copies
             st.metric("Estimated output", f"{est} images")
 
-        if st.button("🚀 Run Augmentation", type="primary", use_container_width=True):
+        if st.button("Run Augmentation", type="primary", use_container_width=True):
             with st.spinner("Generating augmented dataset..."):
                 try:
                     records = generate_dataset(
                         techniques=selected_techs or None,
                         copies_per_technique=copies,
                     )
-                    st.success(f"✅ {len(records)} images generated successfully!")
+                    st.success(f"{len(records)} images generated successfully!")
                     import pandas as pd
                     st.dataframe(pd.DataFrame(records), use_container_width=True, hide_index=True)
                 except Exception as exc:
