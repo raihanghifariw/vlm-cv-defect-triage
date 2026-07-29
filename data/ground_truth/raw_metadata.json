@@ -1,0 +1,1676 @@
+[
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_bright.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_bright.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_dark.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_dark.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_hflip.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_hflip.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_hflip_bright.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_hflip_bright.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_rot180.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_rot180.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_vflip.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_vflip.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_vflip_dark.jpg",
+    "hf_path": "IC/anomaly_image/bridge/U77@1_SolderLight_BRIDGING_vflip_dark.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "690-2G133-0210-000BOT_U23@1_SolderLight.png",
+    "hf_path": "IC/cad_mask/690-2G133-0210-000BOT_U23@1_SolderLight.png",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "690-2G133-0210-000BOT_U23@1_SolderLight.jpg",
+    "hf_path": "IC/clean_image/690-2G133-0210-000BOT_U23@1_SolderLight.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_bright_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_bright_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_dark_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_dark_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_hflip_bright_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_hflip_bright_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_hflip_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_hflip_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_rot180_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_rot180_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_vflip_dark_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_vflip_dark_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "U77@1_SolderLight_BRIDGING_vflip_mask.jpg",
+    "hf_path": "IC/mask/bridge/U77@1_SolderLight_BRIDGING_vflip_mask.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_bright_dn.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_bright_dn.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_bright_dn_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_bright_dn_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_bright_up.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_bright_up.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_bright_up_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_bright_up_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hflip.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hflip.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hflip_bright.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hflip_bright.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hflip_bright_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hflip_bright_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hflip_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hflip_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hi_sat.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hi_sat.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hi_sat_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hi_sat_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hvflip.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hvflip.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_hvflip_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_hvflip_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_vflip.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_vflip.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R927@1_SolderLight_Excess_Solder_vflip_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/excess_solder/R927@1_SolderLight_Excess_Solder_vflip_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1266@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1266@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1266@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1266@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1313@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1313@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1313@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1313@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1320@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1320@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1320@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1320@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1357@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1357@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1357@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1357@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1594@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1594@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1594@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1594@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1704@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1704@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1704@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1704@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1918@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1918@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C1918@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C1918@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2114@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2114@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2114@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2114@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C225@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C225@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C225@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C225@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2370@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2370@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2370@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2370@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2371@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2371@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C2371@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C2371@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C304@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C304@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C304@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C304@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C335@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C335@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C335@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C335@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C349@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C349@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C349@1_SolderLight_Missing_1.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C349@1_SolderLight_Missing_1.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C349@1_SolderLight_Missing_1_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C349@1_SolderLight_Missing_1_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C349@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C349@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C468@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C468@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C468@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C468@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C532@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C532@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C532@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C532@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C534@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C534@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C534@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C534@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C603@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C603@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C603@1_SolderLight_Missing_1.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C603@1_SolderLight_Missing_1.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C603@1_SolderLight_Missing_1_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C603@1_SolderLight_Missing_1_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C603@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C603@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C619@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C619@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C619@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C619@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C620@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C620@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C620@1_SolderLight_Missing_1.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C620@1_SolderLight_Missing_1.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C620@1_SolderLight_Missing_1_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C620@1_SolderLight_Missing_1_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C620@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C620@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C929@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C929@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "C929@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/C929@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R1687@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/R1687@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R1687@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/R1687@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R1@1_SolderLight_Missing.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/R1@1_SolderLight_Missing.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "NVIDIA_Cosmos_PCB",
+    "filename": "R1@1_SolderLight_Missing_rot90.jpg",
+    "hf_path": "passive_component/anomaly_image/missing/R1@1_SolderLight_Missing_rot90.jpg",
+    "status_cacat": "UNKNOWN",
+    "defects": [],
+    "note": "NVIDIA FoxConn factory PCB component image",
+    "license": "NVIDIA Sample Data License (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041000_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041001_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041002_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041003_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041004_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041005_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041006_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041007_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041008_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041009_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041010_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041011_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041012_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041013_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041014_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041015_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041016_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041017_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041018_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041019_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041020_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041021_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041022_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041023_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041024_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041025_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041026_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041027_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041028_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041029_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041030_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041031_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041032_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041033_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041034_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041035_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041036_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041037_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041038_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041039_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041040_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041041_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041042_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041043_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041044_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041045_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041046_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041047_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041048_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "DeepPCB",
+    "filename": "deeppcb_group00041_00041049_test.jpg",
+    "group": "group00041",
+    "subfolder": "00041",
+    "status_cacat": "PASS",
+    "defects": [],
+    "n_defects": 0,
+    "license": "Research only (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00000.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00001.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00002.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00003.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00004.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00005.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00006.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00007.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00008.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00009.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00010.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00011.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00012.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00013.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00014.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00015.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00016.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00017.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00018.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00019.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00020.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00021.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00022.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00023.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00024.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00025.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00026.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00027.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00028.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00029.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00030.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00031.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00032.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00033.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00034.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00035.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00036.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00037.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00038.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00039.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00040.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00041.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00042.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00043.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00044.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00045.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00046.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00047.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00048.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  },
+  {
+    "source": "Soldering_Data_V3",
+    "filename": "soldering_00049.jpg",
+    "status_cacat": "PASS",
+    "raw_label": "UNKNOWN",
+    "defects": [],
+    "license": "CC-BY-NC-SA 4.0 (non-commercial)"
+  }
+]

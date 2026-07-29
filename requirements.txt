@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────
+# VLM Defect Triage System — Dependencies
+# Python >= 3.10 required (uses match/case & type union syntax)
+# Install: pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────
+
+# ── Core Vision & Numerics ────────────────────────────────────
+opencv-python==4.10.0.84
+numpy==1.26.4
+
+# ── VLM / Ollama Client ───────────────────────────────────────
+requests==2.32.3
+
+# ── Streamlit Dashboard ───────────────────────────────────────
+streamlit==1.36.0
+pandas==2.2.2
+
+# ── Image Watchdog ────────────────────────────────────────────
+watchdog==4.0.1
+
+# ── Flask (opsional — ingestion REST API) ────────────────────
+flask==3.0.3
+
+# ── Evaluation ────────────────────────────────────────────────
+# bert-score==0.3.13   # opsional — uncomment untuk BERTScore eval

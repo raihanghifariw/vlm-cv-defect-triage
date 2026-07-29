@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────
+# VLM Defect Triage — .gitignore
+# ─────────────────────────────────────────────
+
+# Dataset gambar (ratusan MB, di-regenerate via dataset_downloader.py)
+data/raw/
+data/augmented/
+data/eval_set/
+data/MANUFACTURING_DEFECTS/
+
+# Ground truth besar (bisa di-regenerate)
+data/ground_truth/augmented_ground_truth.json
+data/ground_truth/augmented_labels.json
+data/ground_truth/downloaded_metadata.json
+
+# Cache index downloader
+data/raw/_mvtec_samples.json
+data/raw/_kolektor_files.json
+
+# Logs runtime & debug
+logs/
+*.log
+
+# Session exports
+defect_triage_*.csv
+
+# Watchdog runtime folder (kosong, bukan code)
+watchdog_inbox/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files (file debug sementara)
+_*.py
+*.tmp
+
+# Streamlit runtime
+.streamlit/
+
+# Ollama model cache (jangan push weights)
+*.gguf
+*.bin
+*.safetensors
+
+# Ground truth besar (>100KB, di-regenerate via dataset_manager.py + _fix_gt.py)
+data/ground_truth/taxonomy_ground_truth.json
