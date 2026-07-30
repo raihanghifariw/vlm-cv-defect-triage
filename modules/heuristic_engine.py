@@ -5,6 +5,8 @@ Responsibilities:
   - Rules-based engine: probability thresholds, defect categories, severity
   - Keyword validation: ensure recommendations contain manufacturing technical terms
   - Generate structured operational action plans
+  - Wire ConfidenceEngine + RiskEngine outputs into KPIReport (docs/confidence_engine.md,
+    docs/risk_engine.md)
 """
 
 import logging
@@ -119,7 +121,18 @@ class KPIReport:
     # Final decision
     final_verdict:        str   = "UNKNOWN"   # PASS / DEFECT / UNCERTAIN
     severity:             str   = "N/A"       # CRITICAL / MAJOR / MINOR / N/A
-    confidence_level:     str   = "LOW"       # HIGH / MEDIUM / LOW
+    confidence_level:     str   = "LOW"       # HIGH / MEDIUM / LOW (legacy, from VLM prob)
+
+    # Calibrated confidence (confidence_engine.py)
+    calibrated_confidence: float = 0.0        # fused signal [0,1]
+    confidence_tier:       str   = "LOW"      # HIGH / MEDIUM / LOW / UNRELIABLE
+
+    # Risk score (risk_engine.py)
+    risk_score:            float = 0.0        # [0,1]
+    risk_tier:             str   = "NEGLIGIBLE"
+
+    # Explainability (ai_explain_engine.py)
+    reasoning_quality:     float = 0.0        # [0,1]
 
     # KPI impact
     fpy_impact_pct:       float = 0.0
@@ -144,6 +157,11 @@ class KPIReport:
             "final_verdict":           self.final_verdict,
             "severity":                self.severity,
             "confidence_level":        self.confidence_level,
+            "calibrated_confidence":   self.calibrated_confidence,
+            "confidence_tier":         self.confidence_tier,
+            "risk_score":              self.risk_score,
+            "risk_tier":               self.risk_tier,
+            "reasoning_quality":       self.reasoning_quality,
             "fpy_impact_pct":          self.fpy_impact_pct,
             "kpi_flags":               self.kpi_flags,
             "action_plan":             self.action_plan,
@@ -296,6 +314,9 @@ def evaluate(vlm_result, cv_score: float = 0.0) -> KPIReport:
     if status == "DEFECT":
         if prob >= KPI_THRESHOLDS["probability_defect_low"]:
             report.final_verdict = "DEFECT"
+            # Low-confidence DEFECT band: 0.50 <= prob < 0.70
+            if prob < KPI_THRESHOLDS["probability_defect_high"]:
+                report.kpi_flags.append(f"LOW_DEFECT_CONFIDENCE_{prob:.0%}")
         else:
             # Probability too low -- insufficient evidence for DEFECT
             # Do not pass automatically: UNCERTAIN -> manual review
@@ -376,11 +397,59 @@ def evaluate(vlm_result, cv_score: float = 0.0) -> KPIReport:
     else:  # PASS with high confidence
         report.action_plan = ["Unit passed inspection -- proceed to next station"]
 
+    # Confidence Engine — calibrated confidence + confidence tier
+    try:
+        from confidence_engine import calibrate as _calibrate
+        conf = _calibrate(vlm_result, cv_score=cv_score, verdict=report.final_verdict)
+        report.calibrated_confidence = conf["calibrated_confidence"]
+        report.confidence_tier       = conf["confidence_tier"]
+        # Rule 8 (Phase 1): UNRELIABLE confidence forces UNCERTAIN
+        if conf["confidence_tier"] == "UNRELIABLE" and report.final_verdict == "PASS":
+            report.final_verdict = "UNCERTAIN"
+            report.kpi_flags.append("CONFIDENCE_UNRELIABLE")
+            report.escalate_to_engineer = True
+            report.kpi_flags.append("MANUAL_INSPECTION_REQUIRED")
+    except Exception as _ce:
+        logger.debug("confidence_engine not available: %s", _ce)
+
+    # Risk Engine — risk score + tier
+    try:
+        from risk_engine import score as _risk_score, write_risk_log as _write_risk
+        risk = _risk_score(
+            final_verdict         = report.final_verdict,
+            severity              = report.severity,
+            calibrated_confidence = report.calibrated_confidence or prob,
+            cv_score              = cv_score,
+        )
+        report.risk_score = risk["risk_score"]
+        report.risk_tier  = risk["risk_tier"]
+        report.kpi_flags.append(f"RISK_{report.risk_tier.replace(' ', '_')}")
+    except Exception as _re:
+        logger.debug("risk_engine not available: %s", _re)
+
+    # AI Explain Engine — reasoning quality score
+    try:
+        from ai_explain_engine import score_reasoning as _score_reasoning
+        rq = _score_reasoning(
+            getattr(vlm_result, "alasan_teknis", None),
+            getattr(vlm_result, "rekomendasi_tindakan", None),
+        )
+        report.reasoning_quality = rq["reasoning_quality"]
+        if not rq["is_acceptable"]:
+            report.kpi_flags.append(f"REASONING_QUALITY_LOW_{rq['reasoning_quality']:.2f}")
+    except Exception as _ee:
+        logger.debug("ai_explain_engine not available: %s", _ee)
+
     logger.info(
-        "Heuristic engine: verdict=%s | severity=%s | confidence=%s | prob=%.0f%% | fpy_impact=%.3f%%",
+        "Heuristic engine: verdict=%s | severity=%s | confidence=%s | "
+        "calibrated=%.3f [%s] | risk=%.3f [%s] | prob=%.0f%% | fpy=%.3f%%",
         report.final_verdict,
         report.severity,
         report.confidence_level,
+        report.calibrated_confidence,
+        report.confidence_tier,
+        report.risk_score,
+        report.risk_tier,
         prob * 100,
         report.fpy_impact_pct,
     )

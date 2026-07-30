@@ -1,0 +1,13 @@
+{
+  "category": "Mechanical_Housing",
+  "n_images": 20,
+  "template_size": [
+    256,
+    256
+  ],
+  "mean_ssim": 0.7706,
+  "std_ssim": 0.0428,
+  "recommended_threshold": 0.642,
+  "threshold_used": 0.7,
+  "save_path": "C:\\Users\\DELL\\Downloads\\AI Project ME\\vlm_defect_triage\\data\\templates\\Mechanical_Housing_template.npy"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "Display_Glass",
+  "n_images": 20,
+  "template_size": [
+    256,
+    256
+  ],
+  "mean_ssim": 0.4363,
+  "std_ssim": 0.0303,
+  "recommended_threshold": 0.4,
+  "threshold_used": 0.8,
+  "save_path": "C:\\Users\\DELL\\Downloads\\AI Project ME\\vlm_defect_triage\\data\\templates\\Display_Glass_template.npy"
+}

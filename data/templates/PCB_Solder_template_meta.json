@@ -1,0 +1,13 @@
+{
+  "category": "PCB_Solder",
+  "n_images": 20,
+  "template_size": [
+    256,
+    256
+  ],
+  "mean_ssim": 0.8133,
+  "std_ssim": 0.1007,
+  "recommended_threshold": 0.511,
+  "threshold_used": 0.72,
+  "save_path": "C:\\Users\\DELL\\Downloads\\AI Project ME\\vlm_defect_triage\\data\\templates\\PCB_Solder_template.npy"
+}

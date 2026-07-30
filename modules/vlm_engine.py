@@ -1,4 +1,4 @@
-"""
+﻿"""
 VLM Inference Engine + Output Parser
 Responsibilities:
   - Send images (base64) to Ollama local API
@@ -401,15 +401,131 @@ def _resize_b64_for_vlm(b64_image: str, target: int = VLM_IMAGE_SIZE, quality: i
 
 
 def analyze_image(b64_image: str, model: str = DEFAULT_MODEL, extra_prompt: str = "") -> VLMResult:
-    """Main entry point: analyze one base64 image with VLM.
-    Automatically resizes to VLM_IMAGE_SIZE (336px) before sending
-    for faster inference on limited hardware (GTX 1650 / CPU)."""
+    """Analyze one base64 image with VLM (full image path).
+    Automatically resizes to VLM_IMAGE_SIZE before sending."""
     b64_image = _resize_b64_for_vlm(b64_image)
     client = get_default_client(model)
-    result = client.infer(b64_image, extra_prompt)
+    return client.infer(b64_image, extra_prompt)
+
+
+def analyze_crop_with_context(
+    b64_crop: str,
+    bbox: tuple,
+    component_type: str = "component",
+    model: str = DEFAULT_MODEL,
+) -> VLMResult:
+    """Two-stage pipeline Stage 2: analyze a defect-candidate crop with spatial context.
+
+    Sends a tighter crop to LLaVA instead of the full image, along with a prompt
+    that explains the region was flagged by a detector (Grounding DINO / YOLO).
+    This reduces LLaVA's tendency to describe background texture instead of the defect.
+
+    Args:
+        b64_crop:       base64-encoded crop of the highest-confidence detection box
+        bbox:           (x, y, w, h) pixel coordinates of the crop in the original image
+        component_type: human-readable component label ("PCB", "Display", etc.)
+        model:          Ollama model name
+
+    Returns:
+        VLMResult — same schema as analyze_image()
+    """
+    x, y, w, h = [int(v) for v in bbox]
+    context = (
+        f"This is a {w}x{h}px crop from a {component_type} component image "
+        f"(crop position in original: x={x}, y={y}). "
+        "A Stage 1 detection model identified this region as a potential defect candidate "
+        "with high confidence. "
+        "Focus your analysis exclusively on this cropped region — describe what you see here."
+    )
+    logger.info(
+        "analyze_crop_with_context: bbox=(%d,%d,%d,%d) component=%s model=%s",
+        x, y, w, h, component_type, model,
+    )
+    b64_crop = _resize_b64_for_vlm(b64_crop)
+    client   = get_default_client(model)
+    return client.infer(b64_crop, context)
+
+
+
+def analyze_with_anomaly_context(
+    img_bgr,
+    cv_result: dict,
+    component_type: str = "component",
+    model: str = DEFAULT_MODEL,
+) -> "VLMResult":
+    """Send PatchCore heatmap overlay to VLM with explicit anomaly context.
+
+    Correct approach to combine CV and VLM:
+    - PatchCore finds WHERE the anomaly is (spatial heatmap)
+    - We draw the heatmap onto the image and tell VLM what was detected
+    - VLM focuses on that region to NAME and DESCRIBE the defect
+
+    Args:
+        img_bgr:        preprocessed BGR image (numpy array)
+        cv_result:      output from patchcore_engine.score() or cv_anomaly.score_image()
+        component_type: "PCB", "Display Glass", "Mechanical Housing", etc.
+        model:          Ollama model name
+    """
+    import base64
+    import cv2 as _cv2
+    import numpy as np
+
+    source        = cv_result.get("source", "cv_anomaly")
+    anomaly_score = cv_result.get("anomaly_score", 0.0)
+
+    heatmap_bgr = cv_result.get("heatmap_bgr")
+    if heatmap_bgr is not None:
+        display_img = heatmap_bgr
+        visual_desc = "jet heatmap overlay (red/yellow = high anomaly, blue = normal)"
+    else:
+        anomaly_mask = cv_result.get("anomaly_mask")
+        if anomaly_mask is not None and anomaly_mask.max() > 0:
+            out   = img_bgr.copy().astype(np.float32)
+            red   = np.zeros_like(out); red[:, :, 2] = 255.0
+            blend = out * 0.5 + red * 0.5
+            out[anomaly_mask > 0] = blend[anomaly_mask > 0]
+            display_img = np.clip(out, 0, 255).astype(np.uint8)
+        else:
+            display_img = img_bgr
+        visual_desc = "red overlay marking anomalous pixels"
+
+    _, buf  = _cv2.imencode(".jpg", display_img, [_cv2.IMWRITE_JPEG_QUALITY, 88])
+    b64_img = base64.b64encode(buf).decode("utf-8")
+    b64_img = _resize_b64_for_vlm(b64_img)
+
+    score_pct = round(anomaly_score * 100, 1) if anomaly_score <= 1.0 else round(anomaly_score, 2)
+    context = (
+        f"IMPORTANT: A classical computer vision anomaly detector ({source}) has already "
+        f"analyzed this {component_type} image and detected an anomaly "
+        f"(anomaly score = {score_pct}, threshold exceeded). "
+        f"The image has been modified to show the anomaly location using a {visual_desc}. "
+        "The highlighted/colored regions indicate WHERE the anomaly was detected. "
+        "\n\nYour task:\n"
+        "1. Look at the highlighted region carefully\n"
+        "2. Identify WHAT TYPE of defect is visible there "
+        "(scratch, crack, contamination, broken wire, gap, missing part, etc.)\n"
+        "3. Describe what you specifically see in that area\n"
+        "4. Set status_cacat to DEFECT if you see anything abnormal in the highlighted region\n"
+        "Trust the anomaly detector - it has confirmed something is abnormal there. "
+        "Focus exclusively on the colored/highlighted area."
+    )
+
+    logger.info(
+        "analyze_with_anomaly_context: source=%s score=%.4f component=%s",
+        source, anomaly_score, component_type,
+    )
+
+    client = get_default_client(model)
+    result = client.infer(b64_img, context)
+
+    if result.status_cacat == "PASS":
+        logger.warning(
+            "VLM still returned PASS despite explicit anomaly context "
+            "(score=%.4f source=%s) - Rule 0 override will catch this.",
+            anomaly_score, source,
+        )
+
     return result
-
-
 def check_ollama_health(url: str = OLLAMA_URL) -> bool:
     """Check whether the Ollama service is active and reachable."""
     try:

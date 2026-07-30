@@ -15,8 +15,10 @@ Usage:
   python evaluate.py                          # run all suites
   python evaluate.py --mode latency           # latency test only
   python evaluate.py --mode compliance        # JSON compliance only
-  python evaluate.py --mode metrics           # F1 + confusion matrix only
+  python evaluate.py --mode metrics           # F1 + confusion matrix only (simulated)
   python evaluate.py --mode keywords          # keyword compliance only
+  python evaluate.py --mode realmetrics       # real F1 from inspection_history.db
+  python evaluate.py --mode realmetrics --days 30
   python evaluate.py --gt data/ground_truth/augmented_ground_truth.json
 """
 
@@ -554,6 +556,51 @@ def print_report_summary(report: dict):
     print(f"\n{sep}\n")
 
 
+def run_realmetrics(days: int = 30) -> dict:
+    """Compute real metrics from inspection_history.db + feedback.
+
+    Requires:
+      - modules/db.py (inspection_history.db)
+      - At least 5 feedback records to compute real F1
+
+    Returns dict with macro_f1, false_negative_rate, defect_rate,
+    p95_latency_ms, cv_override_rate, keyword_compliance_rate.
+    """
+    try:
+        from db import query_metrics, db_size_mb
+    except ImportError:
+        logger.error("modules/db.py not found — run this after executing sqlite_persistence.md")
+        return {"error": "db module not available"}
+
+    metrics = query_metrics(days=days)
+
+    if metrics.get("total", 0) == 0:
+        return {"error": "no_data", "days": days,
+                "hint": "Run some analyses first, then submit feedback via the app UI"}
+
+    logger.info(
+        "Real metrics (last %d days): total=%d defect_rate=%.1f%% "
+        "p95=%.0fms macro_f1=%s fn_rate=%s",
+        days, metrics["total"],
+        metrics.get("defect_rate", 0) * 100,
+        metrics.get("p95_latency_ms", 0),
+        metrics.get("macro_f1", "N/A (need >= 5 feedback records)"),
+        metrics.get("false_negative_rate", "N/A"),
+    )
+
+    db_mb = db_size_mb()
+    metrics["db_size_mb"] = db_mb
+    metrics["source"] = "inspection_history.db"
+
+    if metrics.get("macro_f1") is None:
+        metrics["macro_f1_note"] = (
+            f"Need >= 5 feedback records. Currently {metrics.get('feedback_count', 0)}. "
+            "Submit feedback via Inspector Feedback UI in the app."
+        )
+
+    return metrics
+
+
 # CLI Entry Point
 
 def main():
@@ -563,7 +610,7 @@ def main():
     )
     parser.add_argument(
         "--mode",
-        choices=["all", "metrics", "latency", "compliance", "keywords"],
+        choices=["all", "metrics", "latency", "compliance", "keywords", "realmetrics"],
         default="all",
         help="Evaluation suite to run",
     )
@@ -585,12 +632,43 @@ def main():
         default=10,
         help="Number of runs for latency benchmark",
     )
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=30,
+        help="Days of history for --mode realmetrics (default: 30)",
+    )
     args = parser.parse_args()
 
     report = {}
     mode   = args.mode
 
     print(f"\nStarting evaluation -- mode: {mode.upper()}")
+
+    # Real metrics from DB (sqlite_persistence.md)
+    if mode == "realmetrics":
+        print(f"\nQuerying inspection_history.db (last {args.days} days)...")
+        rm = run_realmetrics(days=args.days)
+        report["realmetrics"] = rm
+        print(f"\nREAL METRICS (last {args.days} days)")
+        print(f"   Total inspections : {rm.get('total', 'N/A')}")
+        print(f"   Defect rate       : {rm.get('defect_rate', 0)*100:.1f}%")
+        print(f"   UNCERTAIN rate    : {rm.get('uncertain_rate', 0)*100:.1f}%")
+        print(f"   CV override rate  : {rm.get('cv_override_rate', 0)*100:.1f}%")
+        print(f"   Parse failure rate: {rm.get('parse_failure_rate', 0)*100:.1f}%")
+        print(f"   Keyword compliance: {rm.get('keyword_compliance_rate', 0)*100:.1f}%")
+        print(f"   P50 latency       : {rm.get('p50_latency_ms', 0):.0f} ms")
+        print(f"   P95 latency       : {rm.get('p95_latency_ms', 0):.0f} ms")
+        f1 = rm.get("macro_f1")
+        if f1 is not None:
+            print(f"   Macro F1 (real)   : {f1:.4f}")
+            print(f"   False neg rate    : {rm.get('false_negative_rate', 'N/A')}")
+        else:
+            print(f"   Macro F1          : {rm.get('macro_f1_note', 'Need >= 5 feedback records')}")
+        print(f"   DB size           : {rm.get('db_size_mb', 0):.1f} MB")
+        out_path = save_report(report)
+        print(f"\nFull report: {out_path}")
+        return
 
     if mode in ("all", "metrics"):
         print("\n[1/4] Computing Detection Metrics (F1 + Confusion Matrix)...")

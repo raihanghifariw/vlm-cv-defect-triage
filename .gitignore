@@ -8,6 +8,8 @@ data/augmented/
 data/eval_set/
 data/MANUFACTURING_DEFECTS/
 
+docs/
+
 # Ground truth besar (bisa di-regenerate)
 data/ground_truth/augmented_ground_truth.json
 data/ground_truth/augmented_labels.json
@@ -66,3 +68,5 @@ _*.py
 
 # Ground truth besar (>100KB, di-regenerate via dataset_manager.py + _fix_gt.py)
 data/ground_truth/taxonomy_ground_truth.json
+
+inspection_*.db
