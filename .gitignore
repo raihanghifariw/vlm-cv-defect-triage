@@ -2,7 +2,10 @@
 # VLM Defect Triage — .gitignore
 # ─────────────────────────────────────────────
 
-# Dataset gambar (ratusan MB, di-regenerate via dataset_downloader.py)
+# Dataset gambar (ratusan MB, di-regenerate via dataset_manager.py)
+# WARNING: These folders contain hundreds of images downloaded from MVTec AD,
+#          KolektorSDD, and synthetic NEU dataset. DO NOT DELETE manually!
+#          Use: python dataset_manager.py to restore if accidentally removed.
 data/raw/
 data/augmented/
 data/eval_set/
@@ -10,7 +13,7 @@ data/MANUFACTURING_DEFECTS/
 
 docs/
 
-# Ground truth besar (bisa di-regenerate)
+# Ground truth esar (bisa di-regenerate)
 data/ground_truth/augmented_ground_truth.json
 data/ground_truth/augmented_labels.json
 data/ground_truth/downloaded_metadata.json
